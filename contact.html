@@ -19,23 +19,35 @@
         }
         body.mbk-reveal { visibility: visible !important; opacity: 1 !important; transition: opacity 0.5s ease !important; background-color: transparent !important; }
         
-        #network-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -999; pointer-events: none; background: #000; }
+        #dot-matrix-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -999; pointer-events: none; background: #000; image-rendering: pixelated; }
 
-        /* --- 1. HEADER & HAMBURGER --- */
+        /* --- 1. HEADER & HAMBURGER (AKILLI & ŞEFFAF) --- */
         header {
             position: fixed; top: 0; left: 0; width: 100%; padding: 20px 50px; 
             display: flex; align-items: center; justify-content: space-between; 
             z-index: 10001; box-sizing: border-box;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.7), transparent);
-            backdrop-filter: blur(5px);
+            background: transparent;
+            transform: translateY(0);
+            opacity: 1;
+            filter: blur(0px);
+            will-change: transform, opacity, filter;
+            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.5s ease;
+        }
+        header.header-hidden {
+            transform: translateY(-115%);
+            opacity: 0;
+            filter: blur(6px);
+            pointer-events: none;
         }
         .header-left-group { display: flex; align-items: center; gap: 40px; }
         .logo-wrapper { display: flex; align-items: center; gap: 10px; text-decoration: none; opacity: 1; transform-style: preserve-3d; will-change: transform; cursor: pointer; transition: transform 0.3s ease-out; }
         .logo-img { height: 40px; width: auto; object-fit: contain; filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5)); }
-        .logo-text { font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: -1px; color: #fff; }
+        .logo-text { font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: -1px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
         
         nav { display: flex; gap: 30px; }
-        .nav-link { font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 700; font-size: 14px; color: #fff; text-decoration: none; position: relative; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s ease; }
+        .nav-link { font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 700; font-size: 14px; color: #fff; text-decoration: none; position: relative; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s ease; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
         .nav-link:hover { color: #fff !important; animation: sopranos-shake 2s infinite linear; opacity: 1 !important; }
 
         .header-right-group { display: flex; align-items: center; gap: 25px; }
@@ -148,7 +160,7 @@
         }
 
         /* --- 3. FOOTER --- */
-        .page-footer { padding: 60px 50px; display: flex; align-items: center; background-color: #000; flex-wrap: wrap; gap: 20px; position: relative; z-index: 10; }
+        .page-footer { padding: 60px 50px 10px 50px; display: flex; align-items: center; background: transparent; flex-wrap: wrap; gap: 20px; position: relative; z-index: 10; }
         .footer-left { flex: 1; display: flex; flex-direction: column; gap: 15px; align-items: flex-start; }
         .footer-center { flex: 0 auto; display: flex; justify-content: center; align-items: center; margin: 0 20px; }
         .footer-right { flex: 1; display: flex; gap: 15px; align-items: center; justify-content: flex-end; }
@@ -157,7 +169,44 @@
         .footer-btn:hover { color: #cc0000; }
         .footer-btn:hover::after { width: 100%; }
         .footer-logo-img { width: 150px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.1)); opacity: 1; transform-style: preserve-3d; transition: transform 0.3s ease-out; cursor: pointer; }
-        .copyright { width: 100%; font-size: 0.8rem; color: #555; text-align: center; margin-top: 40px; }
+        .copyright { width: 100%; font-size: 0.8rem; color: #555; text-align: center; margin-top: 30px; }
+
+        /* --- YENİ: DÜŞÜK KONTRASTLI, BAYER 8x8 KIRMIZI-BEYAZ ALT ŞERİT --- */
+        .ascii-footer-strip {
+            position: relative;
+            width: 100%;
+            height: 156px;
+            background: transparent;
+            overflow: hidden;
+            z-index: 10;
+            display: block;
+            margin-top: 0;
+        }
+        #ascii-fluid-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        /* --- YENİ: YUKARIDAYKEN EKRAN ALTINA YAPIŞAN BELİRGİN MİNİMAL RİTİM ŞERİDİ --- */
+        .ambient-audio-dock {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 96px;
+            z-index: 95;
+            pointer-events: none;
+            background: transparent;
+            overflow: hidden;
+        }
+        #ambient-dock-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
 
         /* --- SOSYAL MEDYA İKONLARI (SADECE FOOTER) --- */
         .social-wrapper { display: flex; align-items: center; gap: 12px; }
@@ -238,7 +287,7 @@
 
     <div id="ra-scroll-track"><div id="ra-scroll-bar"></div></div>
 
-    <canvas id="network-canvas"></canvas>
+    <canvas id="dot-matrix-bg"></canvas>
 
     <header>
         <div class="header-left-group">
@@ -303,6 +352,16 @@
         <div class="copyright"> © 2015-2026 mburakkarakas.art All rights reserved | Atomtan Arts & Atomtan Games </div>
     </footer>
 
+    <!-- BAYER 8x8 NOKTA MATRİSLİ KIRMIZI-BEYAZ FOOTER WAVEFORM -->
+    <div class="ascii-footer-strip" id="ascii-footer-strip">
+        <canvas id="ascii-fluid-canvas"></canvas>
+    </div>
+
+    <!-- YENİ: YUKARI ÇIKILDIĞINDA RADYO ÇALIYORKEN BELİREN BELİRGİN MİNİMAL ALT RİTİM ŞERİDİ -->
+    <div class="ambient-audio-dock" id="ambient-audio-dock" aria-hidden="true">
+        <canvas id="ambient-dock-canvas"></canvas>
+    </div>
+
     <div id="mbk-radio-player">
         <button id="radio-toggle" onclick="toggleRadio()">
             <span class="play-icon">▶</span><span class="pause-icon" style="display:none;">■</span>
@@ -318,7 +377,10 @@
     </div>
 
     <script>
-        function toggleMenu() { document.body.classList.toggle('menu-open'); }
+        function toggleMenu() {
+            document.body.classList.toggle('menu-open');
+            if (typeof window.checkHeaderOverlap === 'function') window.checkHeaderOverlap();
+        }
         
         // --- FORM GÖNDERİMİ (JS MAİLTO DÜZELTMESİ) ---
         document.getElementById('mbk-contact-form').addEventListener('submit', function(e) {
@@ -364,56 +426,1318 @@
             }, duration + 1000);
         })();
 
-        // --- RADIO ---
-        var audio = document.getElementById("frisky-stream");
-        var isPlaying = false;
-        function toggleRadio() {
-            var pI = document.querySelector(".play-icon"), paI = document.querySelector(".pause-icon"), vis = document.querySelector(".visualizer");
-            if (isPlaying) { audio.pause(); pI.style.display="inline"; paI.style.display="none"; vis.classList.remove("active"); isPlaying=false; }
-            else { audio.load(); audio.play(); pI.style.display="none"; paI.style.display="inline"; vis.classList.add("active"); isPlaying=true; }
-        }
-        function setVolume(val) { audio.volume = val; }
+        // --- RADIO & GERÇEK ZAMANLI AUDIO WAVEFORM ANALİZ MOTORU ---
+        const STREAM_URL = "https://stream.friskyradio.com/deep_mp3_hi";
+        // Cloudflare Worker CORS Proxy adresiniz:
+        const CORS_PROXY_URL = "https://frisky-proxy.revizeistiyorum.workers.dev/?url=";
 
-        // --- NETWORK CANVAS ---
+        function getFreshStreamUrl() {
+            if (!CORS_PROXY_URL) return STREAM_URL;
+            const sep = CORS_PROXY_URL.includes("?") ? "&" : "?";
+            return CORS_PROXY_URL + encodeURIComponent(STREAM_URL) + sep + "_t=" + Date.now();
+        }
+
+        var audio = document.getElementById("frisky-stream");
+        var fallbackAudio = null;
+        var activeAudio = audio;
+        var isPlaying = false;
+        var currentVol = 0.5;
+
+        // Web Audio API (Gerçek zamanlı Time-Domain Waveform + FFT Spectrum)
+        let audioCtx = null;
+        let analyser = null;
+        let mediaSource = null;
+        let freqData = null;
+        let timeData = null;
+        let audioMode = "idle"; // "idle" | "realtime" | "fallback"
+        let hasVerifiedRealtime = false; // Gerçek sinyal 1 kez bile alındıysa bir daha asla yapay moda düşmez
+        let silentSince = 0;
+
+        const WAVE_SAMPLES = 96;
+        window.MBKAudioState = {
+            playing: false,
+            mode: "idle",
+            blend: 0,
+            bass: 0,
+            mid: 0,
+            treble: 0,
+            level: 0,
+            waveform: new Float32Array(WAVE_SAMPLES),
+            spectrum: new Float32Array(WAVE_SAMPLES)
+        };
+
+        function setupWebAudioAnalyser(el) {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return false;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === "suspended") audioCtx.resume();
+
+                if (!mediaSource) {
+                    mediaSource = audioCtx.createMediaElementSource(el);
+                    analyser = audioCtx.createAnalyser();
+                    analyser.fftSize = 512;
+                    analyser.smoothingTimeConstant = 0.85;
+                    mediaSource.connect(analyser);
+                    analyser.connect(audioCtx.destination);
+                    freqData = new Uint8Array(analyser.frequencyBinCount);
+                    timeData = new Uint8Array(analyser.fftSize);
+                }
+                audioMode = "realtime";
+                window.MBKAudioState.mode = "realtime";
+                silentSince = 0;
+                return true;
+            } catch (err) {
+                if (!hasVerifiedRealtime) {
+                    audioMode = "fallback";
+                    window.MBKAudioState.mode = "fallback";
+                }
+                return false;
+            }
+        }
+
+        function startFallbackStream() {
+            if (!fallbackAudio) {
+                fallbackAudio = new Audio();
+                fallbackAudio.preload = "none";
+            }
+            activeAudio = fallbackAudio;
+            activeAudio.src = STREAM_URL;
+            activeAudio.volume = currentVol;
+            activeAudio.load();
+            activeAudio.play().catch(() => {});
+            audioMode = "fallback";
+            window.MBKAudioState.mode = "fallback";
+        }
+
+        function setRadioUI(playingState) {
+            var pI = document.querySelector(".play-icon");
+            var paI = document.querySelector(".pause-icon");
+            var vis = document.querySelector(".visualizer");
+            if (playingState) {
+                pI.style.display = "none";
+                paI.style.display = "inline";
+                vis.classList.add("active");
+            } else {
+                pI.style.display = "inline";
+                paI.style.display = "none";
+                vis.classList.remove("active");
+            }
+        }
+
+        function toggleRadio() {
+            if (isPlaying) {
+                if (activeAudio) activeAudio.pause();
+                isPlaying = false;
+                silentSince = 0;
+                window.MBKAudioState.playing = false;
+                setRadioUI(false);
+                return;
+            }
+
+            isPlaying = true;
+            silentSince = 0;
+            window.MBKAudioState.playing = true;
+            setRadioUI(true);
+
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+
+            if (audioMode === "fallback" && !hasVerifiedRealtime && fallbackAudio) {
+                activeAudio = fallbackAudio;
+                activeAudio.src = STREAM_URL;
+                activeAudio.volume = currentVol;
+                activeAudio.load();
+                activeAudio.play().catch(() => {});
+                return;
+            }
+
+            audio.crossOrigin = "anonymous";
+            audio.innerHTML = "";
+            audio.src = getFreshStreamUrl();
+            audio.volume = currentVol;
+
+            const onStreamError = () => {
+                audio.removeEventListener("error", onStreamError);
+                if (!isPlaying || hasVerifiedRealtime) return;
+                audio.pause();
+                audio.removeAttribute("src");
+                startFallbackStream();
+            };
+
+            audio.addEventListener("error", onStreamError, { once: true });
+            audio.load();
+
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    audio.removeEventListener("error", onStreamError);
+                    if (!isPlaying) {
+                        audio.pause();
+                        return;
+                    }
+                    activeAudio = audio;
+                    setupWebAudioAnalyser(audio);
+                }).catch((err) => {
+                    audio.removeEventListener("error", onStreamError);
+                    if (!isPlaying || (err && err.name === "AbortError")) return;
+                    if (!hasVerifiedRealtime) startFallbackStream();
+                });
+            }
+        }
+
+        function setVolume(val) {
+            currentVol = parseFloat(val);
+            if (audio) audio.volume = currentVol;
+            if (fallbackAudio) fallbackAudio.volume = currentVol;
+        }
+
+        let fbClock = 0;
+        let lastAudioTs = -1;
+        window.updateMBKAudio = function(ts) {
+            // Aynı animasyon karesinde birden fazla canvas çağırırsa tekrar hesaplama yapma
+            if (ts !== undefined) {
+                if (ts === lastAudioTs) return;
+            }
+            const dt = (ts !== undefined && lastAudioTs > 0)
+                ? Math.min(0.05, Math.max(0.001, (ts - lastAudioTs) / 1000))
+                : 0.016;
+            if (ts !== undefined) lastAudioTs = ts;
+            const dt60 = dt * 60;
+
+            const st = window.MBKAudioState;
+            const isAudioLive = audio && !audio.paused && audio.readyState >= 3;
+            const targetBlend = (st.playing && (audioMode !== "realtime" || isAudioLive)) ? 1 : 0;
+            const blendRate = targetBlend ? (1 - Math.pow(1 - 0.055, dt60)) : (1 - Math.pow(1 - 0.024, dt60));
+            st.blend += (targetBlend - st.blend) * blendRate;
+
+            const volScale = Math.max(0.2, Math.min(1.0, currentVol * 1.25));
+
+            if (!st.playing) {
+                // Kapatıldığında dalga aniden düşmez; nefes verir gibi yavaşça dinginleşir
+                const energyDecay = Math.pow(0.955, dt60);
+                const waveDecay = Math.pow(0.945, dt60);
+                st.bass *= energyDecay;
+                st.mid *= energyDecay;
+                st.treble *= energyDecay;
+                st.level *= energyDecay;
+                for (let i = 0; i < WAVE_SAMPLES; i++) {
+                    st.waveform[i] *= waveDecay;
+                    st.spectrum[i] *= waveDecay;
+                }
+                return;
+            }
+
+            if (audioMode === "realtime" && analyser && freqData && timeData) {
+                if (!isAudioLive) {
+                    st.bass *= 0.92;
+                    st.mid *= 0.92;
+                    st.treble *= 0.92;
+                    st.level *= 0.92;
+                    for (let i = 0; i < WAVE_SAMPLES; i++) {
+                        st.waveform[i] *= 0.90;
+                        st.spectrum[i] *= 0.90;
+                    }
+                    return;
+                }
+
+                analyser.getByteTimeDomainData(timeData);
+                analyser.getByteFrequencyData(freqData);
+
+                let energyCheck = 0;
+                let maxDev = 0;
+                for (let i = 0; i < 64; i++) {
+                    energyCheck += freqData[i];
+                    const dev = Math.abs(timeData[i * 4] - 128);
+                    if (dev > maxDev) maxDev = dev;
+                }
+
+                if (energyCheck > 0 || maxDev > 0) {
+                    hasVerifiedRealtime = true;
+                    silentSince = 0;
+                    st.mode = "realtime";
+                } else if (!hasVerifiedRealtime) {
+                    if (silentSince === 0) {
+                        silentSince = performance.now();
+                    } else if (performance.now() - silentSince > 4500) {
+                        audioMode = "fallback";
+                        st.mode = "fallback";
+                    }
+                }
+
+                if (audioMode === "realtime") {
+                    let bSum = 0, mSum = 0, tSum = 0;
+                    for (let i = 1; i <= 6; i++) bSum += freqData[i];
+                    for (let i = 7; i <= 28; i++) mSum += freqData[i];
+                    for (let i = 29; i <= 70; i++) tSum += freqData[i];
+
+                    const rawBass = (bSum / (6 * 255)) * volScale;
+                    const rawMid = (mSum / (22 * 255)) * volScale;
+                    const rawTreble = (tSum / (42 * 255)) * volScale;
+
+                    st.bass += (rawBass - st.bass) * (rawBass > st.bass ? 0.24 : 0.09);
+                    st.mid += (rawMid - st.mid) * (rawMid > st.mid ? 0.20 : 0.08);
+                    st.treble += (rawTreble - st.treble) * (rawTreble > st.treble ? 0.20 : 0.08);
+                    st.level = st.bass * 0.55 + st.mid * 0.35 + st.treble * 0.10;
+
+                    let triggerIdx = 0;
+                    for (let i = 1; i < 160; i++) {
+                        if (timeData[i - 1] < 128 && timeData[i] >= 128) {
+                            triggerIdx = i;
+                            break;
+                        }
+                    }
+
+                    const usableBins = 88;
+                    const span = Math.min(280, timeData.length - triggerIdx - 1);
+                    for (let i = 0; i < WAVE_SAMPLES; i++) {
+                        const tPos = i / (WAVE_SAMPLES - 1);
+
+                        const idx = triggerIdx + Math.floor(tPos * span);
+                        const s0 = (timeData[Math.max(0, idx - 1)] - 128) / 128;
+                        const s1 = (timeData[idx] - 128) / 128;
+                        const s2 = (timeData[Math.min(timeData.length - 1, idx + 1)] - 128) / 128;
+                        const edgeWin = Math.sin(tPos * Math.PI);
+                        const wTarget = ((s0 + s1 * 2 + s2) * 0.25) * (0.45 + 0.55 * edgeWin) * volScale;
+
+                        const wRate = Math.abs(wTarget) > Math.abs(st.waveform[i]) ? 0.22 : 0.11;
+                        st.waveform[i] += (wTarget - st.waveform[i]) * wRate;
+
+                        const distCenter = Math.abs(tPos - 0.5) * 2;
+                        const binFloat = 1 + Math.pow(distCenter, 1.45) * usableBins;
+                        const bin0 = Math.min(freqData.length - 1, binFloat | 0);
+                        const bin1 = Math.min(freqData.length - 1, bin0 + 1);
+                        const bFrac = binFloat - bin0;
+                        const specRaw = ((freqData[bin0] * (1 - bFrac) + freqData[bin1] * bFrac) / 255) * volScale;
+                        const specShaped = Math.pow(specRaw, 1.15) * (0.55 + 0.45 * edgeWin);
+
+                        const sRate = specShaped > st.spectrum[i] ? 0.18 : 0.075;
+                        st.spectrum[i] += (specShaped - st.spectrum[i]) * sRate;
+                    }
+                    return;
+                }
+            }
+
+            if (audioMode === "fallback") {
+                fbClock += 0.016;
+                const beat = (122 / 60) * Math.PI * 2;
+                const kick = Math.pow(Math.max(0, Math.sin(fbClock * beat * 0.5)), 4.0);
+                const subPulse = 0.5 + 0.5 * Math.sin(fbClock * beat * 0.25);
+
+                st.bass += ((0.16 + kick * 0.52) * volScale - st.bass) * 0.16;
+                st.mid += ((0.14 + subPulse * 0.26) * volScale - st.mid) * 0.12;
+                st.level = st.bass * 0.6 + st.mid * 0.4;
+
+                for (let i = 0; i < WAVE_SAMPLES; i++) {
+                    const tPos = i / (WAVE_SAMPLES - 1);
+                    const edgeWin = Math.sin(tPos * Math.PI);
+                    const distCenter = Math.abs(tPos - 0.5) * 2;
+                    const waveVal = (
+                        Math.sin(tPos * 18.0 - fbClock * 5.2) * (0.18 + kick * 0.32) +
+                        Math.sin(tPos * 34.0 + fbClock * 7.8) * 0.12
+                    ) * edgeWin * volScale;
+                    const specVal = (
+                        Math.exp(-distCenter * 2.4) * (0.22 + kick * 0.42) +
+                        (0.12 + 0.16 * Math.sin(tPos * 12.0 + fbClock * 2.5)) * edgeWin
+                    ) * volScale;
+
+                    st.waveform[i] += (waveVal - st.waveform[i]) * 0.20;
+                    st.spectrum[i] += (Math.max(0, specVal) - st.spectrum[i]) * 0.14;
+                }
+            }
+        };
+
+        // --- YENİ ARKA PLAN: BAYER 8x8 SIVI ATALETLİ (MİKNATISSIZ, ULTRA SMOOTH) DİTHER SİSİ ---
         (function() {
-            const canvas = document.getElementById('network-canvas'); const ctx = canvas.getContext('2d');
-            let width, height, particles = [];
-            let mouse = { x: null, y: null, radius: 150 };
-            window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-            function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-            window.addEventListener('resize', resize); resize();
-            class Particle {
-                constructor() { this.x = Math.random()*width; this.y = Math.random()*height; this.vx = (Math.random()-0.5)*0.5; this.vy = (Math.random()-0.5)*0.5; this.size = Math.random()*1.5+0.5; this.density = Math.random()*30+1; }
-                update() {
-                    this.x += this.vx; this.y += this.vy;
-                    if (mouse.x != null) {
-                        let dx = mouse.x - this.x; let dy = mouse.y - this.y; let dist = Math.sqrt(dx*dx + dy*dy);
-                        if (dist < mouse.radius) {
-                            const force = (mouse.radius - dist) / mouse.radius;
-                            this.x -= (dx/dist) * force * this.density * 0.2;
-                            this.y -= (dy/dist) * force * this.density * 0.2;
+            const canvas = document.getElementById('dot-matrix-bg');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d', { alpha: false });
+
+            // Alt şeritle birebir aynı ızgara ölçüsü: 4px aralık, 2px mikro-nokta
+            const CELL = 4;
+            const DOT = 2;
+
+            // 8x8 Bayer Ordered Dithering Matrisi (64 eşik seviyesi -> 4x4'e göre 4 kat daha akıcı ton geçişi)
+            const BAYER8 = new Float32Array([
+                 0, 32,  8, 40,  2, 34, 10, 42,
+                48, 16, 56, 24, 50, 18, 58, 26,
+                12, 44,  4, 36, 14, 46,  6, 38,
+                60, 28, 52, 20, 62, 30, 54, 22,
+                 3, 35, 11, 43,  1, 33,  9, 41,
+                51, 19, 59, 27, 49, 17, 57, 25,
+                15, 47,  7, 39, 13, 45,  5, 37,
+                63, 31, 55, 23, 61, 29, 53, 21
+            ].map(v => (v + 0.5) / 64));
+
+            // 8 kademeli ekstra yumuşak, göz yormayan mat koyu bordo -> kırmızı -> sakin kırık gri paleti
+            const PALETTE = [
+                null,       // 0: Saf siyah
+                '#160305',  // 1: Neredeyse hissedilen çok derin bordo sis
+                '#250508',  // 2: Koyu bordo
+                '#38080c',  // 3: Kısık mat kırmızı
+                '#4d0d12',  // 4: Orta mat marka kırmızısı
+                '#62161b',  // 5: Yumuşak sıcak kırmızı
+                '#713438',  // 6: Kırmızıdan mat griye geçiş
+                '#786e70'   // 7: En yoğun birleşimde çok sakin mat gri-beyaz çekirdek
+            ];
+            const MAX_IDX = PALETTE.length - 1;
+            const buckets = Array.from({ length: PALETTE.length }, () => []);
+
+            const footerEl = document.querySelector('.page-footer');
+            let width = 0, height = 0, cols = 0, rows = 0;
+            let field = new Float32Array(0);
+            let centerMask = new Float32Array(0);
+
+            function smoothstep(edge0, edge1, x) {
+                const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+                return t * t * (3 - 2 * t);
+            }
+
+            // Her kümenin kendi yay-sönümleme ataleti (ox, oy, vx, vy) var -> asla mıknatıs gibi sıçramaz
+            const wisps = [
+                { bx: 0.06, by: 0.24, ax: 0.045, ay: 0.14, fx: 0.13, fy: 0.17, px: 0.4, py: 1.1, r: 88,  power: 0.64, sx: 1.04, sy: 0.68, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.13, by: 0.66, ax: 0.055, ay: 0.16, fx: 0.11, fy: 0.14, px: 2.1, py: 0.3, r: 104, power: 0.80, sx: 0.98, sy: 0.64, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.22, by: 0.42, ax: 0.060, ay: 0.18, fx: 0.16, fy: 0.12, px: 4.0, py: 2.5, r: 70,  power: 0.44, sx: 1.00, sy: 0.78, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.93, by: 0.28, ax: 0.045, ay: 0.15, fx: 0.12, fy: 0.16, px: 1.3, py: 3.7, r: 94,  power: 0.70, sx: 1.02, sy: 0.66, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.86, by: 0.70, ax: 0.055, ay: 0.16, fx: 0.10, fy: 0.13, px: 3.2, py: 5.0, r: 108, power: 0.82, sx: 0.96, sy: 0.62, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.78, by: 0.48, ax: 0.060, ay: 0.18, fx: 0.15, fy: 0.11, px: 5.1, py: 1.8, r: 72,  power: 0.46, sx: 1.00, sy: 0.78, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.34, by: 0.16, ax: 0.070, ay: 0.09, fx: 0.14, fy: 0.19, px: 2.8, py: 4.2, r: 62,  power: 0.34, sx: 1.00, sy: 0.86, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.66, by: 0.18, ax: 0.070, ay: 0.09, fx: 0.13, fy: 0.18, px: 0.9, py: 2.0, r: 66,  power: 0.36, sx: 1.00, sy: 0.85, ox: 0, oy: 0, vx: 0, vy: 0 },
+                { bx: 0.50, by: 0.88, ax: 0.110, ay: 0.07, fx: 0.09, fy: 0.15, px: 4.5, py: 0.7, r: 84,  power: 0.42, sx: 0.82, sy: 0.96, ox: 0, oy: 0, vx: 0, vy: 0 }
+            ];
+
+            // İmleç hızı ve yumuşak akışkan izi (yapışan mıknatıs topu yok; sadece hareket ederken süzülen ince duman izi)
+            const mouse = {
+                targetX: -999,
+                targetY: -999,
+                x: -999,
+                y: -999,
+                vx: 0,
+                vy: 0,
+                speed: 0,
+                active: false
+            };
+            const wakePuffs = [];
+            let lastPuffX = -999, lastPuffY = -999;
+
+            function buildCenterMask() {
+                centerMask = new Float32Array(rows * cols);
+                for (let r = 0; r < rows; r++) {
+                    const ny = (r * CELL + 1) / height;
+                    const dy = (ny - 0.48) / 0.38;
+                    const dy2 = dy * dy;
+                    const rowOff = r * cols;
+                    for (let c = 0; c < cols; c++) {
+                        const nx = (c * CELL + 1) / width;
+                        const dx = (nx - 0.5) / 0.33;
+                        centerMask[rowOff + c] = 1.0 - 0.68 * Math.exp(-(dx * dx + dy2));
+                    }
+                }
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = Math.max(1, window.innerWidth);
+                height = Math.max(1, window.innerHeight);
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                cols = Math.ceil(width / CELL);
+                rows = Math.ceil(height / CELL);
+
+                field = new Float32Array(rows * cols);
+                buildCenterMask();
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.targetX = e.clientX;
+                mouse.targetY = e.clientY;
+                if (!mouse.active) {
+                    mouse.x = mouse.targetX;
+                    mouse.y = mouse.targetY;
+                    lastPuffX = mouse.x;
+                    lastPuffY = mouse.y;
+                    mouse.active = true;
+                }
+            });
+
+            document.addEventListener('mouseleave', () => {
+                mouse.active = false;
+            });
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            let time = 0;
+            let lastTs = 0;
+
+            function stampWisp(cx, cy, radius, power, sx, sy, bounds) {
+                const invR2 = 1.0 / (radius * radius * 0.92);
+                const maxR = radius * 2.65;
+
+                const c0 = Math.max(0, Math.floor((cx - maxR / sx) / CELL));
+                const c1 = Math.min(cols - 1, Math.ceil((cx + maxR / sx) / CELL));
+                const r0 = Math.max(0, Math.floor((cy - maxR / sy) / CELL));
+                const r1 = Math.min(rows - 1, Math.ceil((cy + maxR / sy) / CELL));
+
+                if (c0 > c1 || r0 > r1) return;
+
+                if (c0 < bounds.c0) bounds.c0 = c0;
+                if (c1 > bounds.c1) bounds.c1 = c1;
+                if (r0 < bounds.r0) bounds.r0 = r0;
+                if (r1 > bounds.r1) bounds.r1 = r1;
+
+                const maxD2 = maxR * maxR;
+                for (let r = r0; r <= r1; r++) {
+                    const dy = (r * CELL - cy) * sy;
+                    const dy2 = dy * dy;
+                    if (dy2 >= maxD2) continue;
+                    const rowOff = r * cols;
+                    for (let c = c0; c <= c1; c++) {
+                        const dx = (c * CELL - cx) * sx;
+                        const d2 = dx * dx + dy2;
+                        if (d2 < maxD2) {
+                            field[rowOff + c] += power * Math.exp(-d2 * invR2);
                         }
                     }
-                    if (this.x < 0 || this.x > width) this.vx *= -1; if (this.y < 0 || this.y > height) this.vy *= -1;
                 }
-                draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.fill(); }
             }
-            for(let i=0; i<90; i++) particles.push(new Particle());
-            function animate() {
+
+            function renderBg(ts) {
+                requestAnimationFrame(renderBg);
+                if (width === 0 || document.hidden) {
+                    lastTs = ts;
+                    return;
+                }
+
+                // 60Hz / 120Hz / 144Hz monitörlerde birebir aynı akıcılık için dt normalizasyonu
+                const dt = lastTs ? Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+                lastTs = ts;
+                const dt60 = dt * 60;
+
+                if (typeof window.updateMBKAudio === 'function') {
+                    window.updateMBKAudio(ts);
+                }
+
+                const st = window.MBKAudioState;
+                const audioBass = (st && st.playing) ? st.bass : 0;
+                const audioMid = (st && st.playing) ? st.mid : 0;
+
+                // Yavaş, huzurlu akış
+                time += (0.0030 + audioBass * 0.0018) * dt60;
+
+                // Yumuşak fare LERP ve hız vektörü
+                const prevMX = mouse.x;
+                const prevMY = mouse.y;
+                if (mouse.active) {
+                    const follow = 1 - Math.pow(1 - 0.08, dt60);
+                    mouse.x += (mouse.targetX - mouse.x) * follow;
+                    mouse.y += (mouse.targetY - mouse.y) * follow;
+                    const instVx = (mouse.x - prevMX) / Math.max(0.25, dt60);
+                    const instVy = (mouse.y - prevMY) / Math.max(0.25, dt60);
+                    const velSmooth = 1 - Math.pow(1 - 0.14, dt60);
+                    mouse.vx += (instVx - mouse.vx) * velSmooth;
+                    mouse.vy += (instVy - mouse.vy) * velSmooth;
+                } else {
+                    const decay = Math.pow(0.88, dt60);
+                    mouse.vx *= decay;
+                    mouse.vy *= decay;
+                }
+                mouse.speed = Math.hypot(mouse.vx, mouse.vy);
+
+                // İmleç hareket ederken geride yavaşça dağılan çok hafif sıvı sis izi bırak
+                if (mouse.active && mouse.speed > 0.35) {
+                    const moved = Math.hypot(mouse.x - lastPuffX, mouse.y - lastPuffY);
+                    if (moved > 32) {
+                        const spdClamp = Math.min(1.0, mouse.speed / 16);
+                        wakePuffs.push({
+                            x: mouse.x,
+                            y: mouse.y,
+                            vx: mouse.vx * 0.22,
+                            vy: mouse.vy * 0.22,
+                            r: 44 + spdClamp * 22,
+                            life: 1.0,
+                            power: 0.14 + spdClamp * 0.08
+                        });
+                        if (wakePuffs.length > 7) wakePuffs.shift();
+                        lastPuffX = mouse.x;
+                        lastPuffY = mouse.y;
+                    }
+                }
+
+                field.fill(0);
+                const bounds = { c0: cols, c1: -1, r0: rows, r1: -1 };
+                const scaleFactor = Math.min(1.15, Math.max(0.72, Math.min(width, height) / 860));
+
+                // 1. Organik kümeler: mıknatıs çekimi yerine akışkan hava akımı (slipstream) + yumuşak yay ataleti
+                const springK = 0.0085 * dt60;
+                const damp = Math.pow(0.925, dt60);
+                const fluidR2 = 260 * 260;
+
+                for (let i = 0; i < wisps.length; i++) {
+                    const w = wisps[i];
+                    const baseX = (w.bx + Math.sin(time * w.fx + w.px) * w.ax) * width;
+                    const baseY = (w.by + Math.sin(time * w.fy + w.py) * w.ay) * height;
+                    const curX = baseX + w.ox;
+                    const curY = baseY + w.oy;
+
+                    // Fare hareket ederken yakındaki sise nazik bir rüzgar/akıntı ivmesi verir (asla merkeze yapışmaz)
+                    if (mouse.active && mouse.speed > 0.08) {
+                        const dx = curX - mouse.x;
+                        const dy = curY - mouse.y;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 < fluidR2 * 2.2) {
+                            const influence = Math.exp(-d2 / fluidR2);
+                            // Akış yönüne doğru çok yumuşak sürüklenme + hafifçe yana açılma (duman hissi)
+                            w.vx += mouse.vx * influence * 0.055 * dt60;
+                            w.vy += mouse.vy * influence * 0.055 * dt60;
+                            // C2-sürekli hafif yanal esneme (d=0'da sıfır -> asla sıçrama/çekme yapmaz)
+                            const radialPush = influence * Math.min(0.65, mouse.speed * 0.045) * 0.0014 * dt60;
+                            w.vx += dx * radialPush;
+                            w.vy += dy * radialPush;
+                        }
+                    }
+
+                    // Yumuşak yay geri dönüşü ve viskoz sönümleme
+                    w.vx += (-w.ox) * springK;
+                    w.vy += (-w.oy) * springK;
+                    w.vx *= damp;
+                    w.vy *= damp;
+                    w.ox += w.vx * dt60;
+                    w.oy += w.vy * dt60;
+
+                    // Güvenli maksimum esneme sınırı
+                    const maxOff = 48;
+                    const offMag = Math.hypot(w.ox, w.oy);
+                    if (offMag > maxOff) {
+                        w.ox = (w.ox / offMag) * maxOff;
+                        w.oy = (w.oy / offMag) * maxOff;
+                    }
+
+                    const rad = w.r * scaleFactor * (1 + audioBass * 0.08 + audioMid * 0.035);
+                    const pwr = w.power * (1 + audioBass * 0.12);
+                    stampWisp(baseX + w.ox, baseY + w.oy, rad, pwr, w.sx, w.sy, bounds);
+                }
+
+                // 2. Hareketle oluşan yumuşak sis izlerini yavaşça genişletip erit
+                const puffDrag = Math.pow(0.95, dt60);
+                for (let i = wakePuffs.length - 1; i >= 0; i--) {
+                    const p = wakePuffs[i];
+                    p.x += p.vx * dt60;
+                    p.y += p.vy * dt60;
+                    p.vx *= puffDrag;
+                    p.vy *= puffDrag;
+                    p.r += 0.45 * dt60;
+                    p.life -= 0.011 * dt60; // ~1.5 saniyede kadife gibi erir
+                    if (p.life <= 0.01) {
+                        wakePuffs.splice(i, 1);
+                        continue;
+                    }
+                    const easeLife = p.life * p.life * (3 - 2 * p.life);
+                    stampWisp(p.x, p.y, p.r * scaleFactor, p.power * easeLife, 1.0, 0.92, bounds);
+                }
+
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, width, height);
+
+                if (bounds.c0 > bounds.c1 || bounds.r0 > bounds.r1) return;
+
+                for (let k = 1; k <= MAX_IDX; k++) buckets[k].length = 0;
+
+                const footerTop = footerEl ? footerEl.getBoundingClientRect().top : (height + 240);
+                const fadeStartY = footerTop - 175;
+                const fadeEndY = footerTop - 8;
+                const dockAlpha = window.MBKDockAlpha || 0;
+                const dockFadeStart = height - 108;
+                const dockFadeEnd = height - 8;
+
+                // Bayer 8x8 Ordered Dithering (daha ince, kesintisiz ton geçişi)
+                for (let r = bounds.r0; r <= bounds.r1; r++) {
+                    const py = r * CELL;
+                    if (py >= fadeEndY) break;
+
+                    let bottomClear = py <= fadeStartY ? 1.0 : (1.0 - smoothstep(fadeStartY, fadeEndY, py));
+                    if (dockAlpha > 0.01 && py > dockFadeStart) {
+                        const dMask = 1.0 - smoothstep(dockFadeStart, dockFadeEnd, py) * dockAlpha * 0.92;
+                        bottomClear *= dMask;
+                    }
+                    if (bottomClear <= 0.004) continue;
+
+                    const rowOff = r * cols;
+                    const bayerRow = (r & 7) * 8;
+
+                    for (let c = bounds.c0; c <= bounds.c1; c++) {
+                        let v = field[rowOff + c];
+                        if (v <= 0.045) continue;
+
+                        v *= centerMask[rowOff + c] * bottomClear;
+                        if (v <= 0.045) continue;
+
+                        v = (v - 0.045) / 0.955;
+                        if (v > 1) v = 1;
+
+                        const scaled = v * MAX_IDX;
+                        let idx = scaled | 0;
+                        if (idx < MAX_IDX) {
+                            if (scaled - idx > BAYER8[bayerRow + (c & 7)]) {
+                                idx++;
+                            }
+                        } else {
+                            idx = MAX_IDX;
+                        }
+
+                        if (idx > 0) {
+                            buckets[idx].push(c * CELL, py);
+                        }
+                    }
+                }
+
+                for (let k = 1; k <= MAX_IDX; k++) {
+                    const pts = buckets[k];
+                    const len = pts.length;
+                    if (len === 0) continue;
+
+                    ctx.fillStyle = PALETTE[k];
+                    ctx.beginPath();
+                    for (let i = 0; i < len; i += 2) {
+                        ctx.rect(pts[i], pts[i + 1], DOT, DOT);
+                    }
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(renderBg);
+        })();
+
+        // --- YENİ: BAYER 8x8 MİKRO NOKTA + CANLI AUDIO WAVEFORM MOTORU (MİKNATISSIZ, SIVI ATALETLİ) ---
+        (function() {
+            const container = document.getElementById('ascii-footer-strip');
+            const canvas = document.getElementById('ascii-fluid-canvas');
+            if (!canvas || !container) return;
+            const ctx = canvas.getContext('2d');
+
+            const CELL = 4;
+            const DOT = 2;
+
+            // Aynı 8x8 Bayer Matrisi (64 eşik -> çok daha pürüzsüz dalga ve geçişler)
+            const BAYER8 = new Float32Array([
+                 0, 32,  8, 40,  2, 34, 10, 42,
+                48, 16, 56, 24, 50, 18, 58, 26,
+                12, 44,  4, 36, 14, 46,  6, 38,
+                60, 28, 52, 20, 62, 30, 54, 22,
+                 3, 35, 11, 43,  1, 33,  9, 41,
+                51, 19, 59, 27, 49, 17, 57, 25,
+                15, 47,  7, 39, 13, 45,  5, 37,
+                63, 31, 55, 23, 61, 29, 53, 21
+            ].map(v => (v + 0.5) / 64));
+
+            // 8 kademeli düşük kontrastlı, göz yormayan kırmızı -> gül -> mat kırık beyaz paleti
+            const PALETTE = [
+                null,       // 0: Saf siyah
+                '#220406',  // 1: Çok ince bordo kenar dither
+                '#3c070b',  // 2: Koyu bordo
+                '#5a0d12',  // 3: Mat marka kırmızısı
+                '#78181d',  // 4: Yumuşak kırmızı
+                '#8d3439',  // 5: Sıcak kırmızı-gül geçişi
+                '#98676b',  // 6: Kırmızıdan beyaza yumuşak ara ton
+                '#9d999b'   // 7: Göz yormayan mat kırık beyaz
+            ];
+            const MAX_IDX = PALETTE.length - 1;
+            const buckets = Array.from({ length: PALETTE.length }, () => []);
+
+            let width = 0, height = 0, cols = 0, rows = 0;
+            let blobs = [];
+            let isVisible = true;
+            let colIdleWaveY = new Float32Array(0);
+            let colAudioWaveY = new Float32Array(0);
+            let colAudioEnergy = new Float32Array(0);
+
+            const mouse = {
+                targetX: -999,
+                targetY: -999,
+                x: -999,
+                y: -999,
+                vx: 0,
+                vy: 0,
+                speed: 0,
+                strength: 0,
+                targetStrength: 0
+            };
+
+            function smoothstep(edge0, edge1, x) {
+                const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+                return t * t * (3 - 2 * t);
+            }
+
+            function initBlobs() {
+                blobs = [];
+                const count = Math.max(9, Math.floor(width / 128));
+                for (let i = 0; i < count; i++) {
+                    const isHighOrb = (i % 3 === 1);
+                    blobs.push({
+                        baseX: (i + 0.5) / count,
+                        driftAmp: 0.022 + Math.random() * 0.032,
+                        driftFreq: 0.12 + Math.random() * 0.18,
+                        driftPhase: Math.random() * Math.PI * 2,
+                        yPhase: Math.random() * Math.PI * 2,
+                        ySpeed: 0.14 + Math.random() * 0.20,
+                        minY: isHighOrb ? (0.24 + Math.random() * 0.16) : (0.52 + Math.random() * 0.18),
+                        maxY: isHighOrb ? (0.64 + Math.random() * 0.16) : (0.98 + Math.random() * 0.12),
+                        radius: isHighOrb ? (18 + Math.random() * 11) : (23 + Math.random() * 13),
+                        power: isHighOrb ? (0.28 + Math.random() * 0.24) : (0.48 + Math.random() * 0.38),
+                        stretchY: 0.62 + Math.random() * 0.18,
+                        ox: 0, oy: 0, vx: 0, vy: 0
+                    });
+                }
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const rect = container.getBoundingClientRect();
+                width = Math.max(1, Math.floor(rect.width));
+                height = Math.max(1, Math.floor(rect.height));
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                cols = Math.ceil(width / CELL);
+                rows = Math.ceil(height / CELL);
+
+                colIdleWaveY = new Float32Array(cols);
+                colAudioWaveY = new Float32Array(cols);
+                colAudioEnergy = new Float32Array(cols);
+
+                initBlobs();
+            }
+
+            container.addEventListener('mousemove', (e) => {
+                const rect = container.getBoundingClientRect();
+                mouse.targetX = e.clientX - rect.left;
+                mouse.targetY = e.clientY - rect.top;
+                if (mouse.x < -500) {
+                    mouse.x = mouse.targetX;
+                    mouse.y = mouse.targetY;
+                }
+                mouse.targetStrength = 1;
+            });
+
+            container.addEventListener('mouseleave', () => {
+                mouse.targetStrength = 0;
+            });
+
+            container.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    const rect = container.getBoundingClientRect();
+                    mouse.targetX = e.touches[0].clientX - rect.left;
+                    mouse.targetY = e.touches[0].clientY - rect.top;
+                    mouse.targetStrength = 1;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', () => {
+                mouse.targetStrength = 0;
+            });
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    isVisible = entries[0].isIntersecting;
+                }, { rootMargin: '120px' });
+                observer.observe(container);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            let time = 0;
+            let lastTs = 0;
+
+            function render(ts) {
+                requestAnimationFrame(render);
+                if (!isVisible || width === 0 || document.hidden) {
+                    lastTs = ts;
+                    return;
+                }
+
+                const dt = lastTs ? Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+                lastTs = ts;
+                const dt60 = dt * 60;
+
+                if (typeof window.updateMBKAudio === 'function') {
+                    window.updateMBKAudio(ts);
+                }
+
+                const st = window.MBKAudioState;
+                const blend = st ? st.blend : 0;
+                const audioBass = st ? st.bass : 0;
+                const wf = st ? st.waveform : null;
+                const sp = st ? st.spectrum : null;
+                const wfLen = wf ? wf.length : 0;
+
+                time += (0.0036 + audioBass * 0.0026) * dt60;
+
+                // Yumuşak fare LERP ve akışkan hız vektörü
+                const prevMX = mouse.x;
+                const prevMY = mouse.y;
+                mouse.strength += (mouse.targetStrength - mouse.strength) * (1 - Math.pow(1 - 0.04, dt60));
+                if (mouse.strength > 0.005) {
+                    const f = 1 - Math.pow(1 - 0.075, dt60);
+                    mouse.x += (mouse.targetX - mouse.x) * f;
+                    mouse.y += (mouse.targetY - mouse.y) * f;
+                    const ivx = (mouse.x - prevMX) / Math.max(0.25, dt60);
+                    const ivy = (mouse.y - prevMY) / Math.max(0.25, dt60);
+                    const vs = 1 - Math.pow(1 - 0.14, dt60);
+                    mouse.vx += (ivx - mouse.vx) * vs;
+                    mouse.vy += (ivy - mouse.vy) * vs;
+                } else {
+                    const dec = Math.pow(0.88, dt60);
+                    mouse.vx *= dec;
+                    mouse.vy *= dec;
+                }
+                mouse.speed = Math.hypot(mouse.vx, mouse.vy);
+
+                // 1. Sütun bazlı dalga ve audio waveform profili
+                for (let c = 0; c < cols; c++) {
+                    const nx = (c * CELL + 1) / width;
+
+                    const idleY = 0.945
+                        - 0.040 * Math.sin(nx * 5.0 + time * 0.32)
+                        - 0.026 * Math.sin(nx * 10.6 - time * 0.44)
+                        - 0.018 * Math.cos(nx * 2.5 + time * 0.22);
+                    colIdleWaveY[c] = idleY;
+
+                    if (blend > 0.005 && wfLen > 1) {
+                        const fPos = nx * (wfLen - 1);
+                        const i0 = fPos | 0;
+                        const i1 = i0 < wfLen - 1 ? i0 + 1 : i0;
+                        const frac = fPos - i0;
+
+                        const wSample = wf[i0] * (1 - frac) + wf[i1] * frac;
+                        const sSample = sp[i0] * (1 - frac) + sp[i1] * frac;
+
+                        const specLift = Math.min(0.32, sSample * 0.34);
+                        const waveOsc = wSample * 0.14;
+                        let targetY = 0.89 - specLift - waveOsc;
+                        if (targetY < 0.34) targetY = 0.34;
+                        if (targetY > 0.96) targetY = 0.96;
+
+                        colAudioWaveY[c] = targetY;
+                        colAudioEnergy[c] = Math.min(1, sSample * 0.75 + Math.abs(wSample) * 0.65);
+                    } else {
+                        colAudioWaveY[c] = idleY;
+                        colAudioEnergy[c] = 0;
+                    }
+                }
+
+                // 2. Kümeler: mıknatıs çekimi yok -> sıvı akıntısı + yumuşak yay-sönümleme ataleti
+                const idleBlobWeight = 1 - blend * 0.58;
+                const activeBlobs = new Array(blobs.length);
+                const springK = 0.011 * dt60;
+                const damp = Math.pow(0.915, dt60);
+                const fluidR2 = 135 * 135;
+
+                for (let i = 0; i < blobs.length; i++) {
+                    const b = blobs[i];
+                    const baseX = (b.baseX + Math.sin(time * b.driftFreq + b.driftPhase) * b.driftAmp) * width;
+                    const wave = (Math.sin(time * b.ySpeed + b.yPhase) + 1) * 0.5;
+                    const baseY = (b.minY + wave * (b.maxY - b.minY)) * height;
+
+                    const curX = baseX + b.ox;
+                    const curY = baseY + b.oy;
+
+                    if (mouse.strength > 0.02 && mouse.speed > 0.06) {
+                        const dx = curX - mouse.x;
+                        const dy = curY - mouse.y;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 < fluidR2 * 2.2) {
+                            const inf = Math.exp(-d2 / fluidR2) * mouse.strength;
+                            b.vx += mouse.vx * inf * 0.048 * dt60;
+                            b.vy += mouse.vy * inf * 0.048 * dt60;
+                        }
+                    }
+
+                    b.vx += (-b.ox) * springK;
+                    b.vy += (-b.oy) * springK;
+                    b.vx *= damp;
+                    b.vy *= damp;
+                    b.ox += b.vx * dt60;
+                    b.oy += b.vy * dt60;
+
+                    let bx = baseX + b.ox;
+                    let by = baseY + b.oy;
+
+                    let blobSpec = 0;
+                    if (blend > 0.01 && sp) {
+                        const sIdx = Math.min(wfLen - 1, Math.max(0, Math.floor((bx / width) * (wfLen - 1))));
+                        blobSpec = sp[sIdx];
+                    }
+                    by -= blobSpec * blend * 14;
+
+                    const r2 = b.radius * b.radius;
+                    activeBlobs[i] = {
+                        x: bx,
+                        y: by,
+                        invR2: 1 / (r2 * 0.96),
+                        maxD2: r2 * 7.2,
+                        power: b.power * idleBlobWeight + blobSpec * blend * 0.30,
+                        stretchY: b.stretchY
+                    };
+                }
+
+                for (let k = 1; k <= MAX_IDX; k++) buckets[k].length = 0;
                 ctx.clearRect(0, 0, width, height);
-                for (let i = 0; i < particles.length; i++) {
-                    particles[i].update(); particles[i].draw();
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const dist = Math.sqrt(Math.pow(particles[i].x-particles[j].x,2)+Math.pow(particles[i].y-particles[j].y,2));
-                        if (dist < 140) {
-                            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - dist/140) * 0.3})`; ctx.lineWidth = 0.6; ctx.stroke();
+
+                const stripTopInt = Math.round(container.getBoundingClientRect().top);
+                const phaseY = ((CELL - (stripTopInt % CELL)) % CELL + CELL) % CELL;
+
+                const hasMouse = mouse.strength > 0.015;
+                const mouseInvR2 = 1 / (52 * 52);
+                const mouseMaxD2 = 155 * 155;
+                const mouseAuraPower = (0.28 + Math.min(0.18, mouse.speed * 0.02)) * mouse.strength;
+
+                for (let r = 0; r < rows; r++) {
+                    const py = r * CELL + phaseY;
+                    if (py >= height) break;
+                    const ny = (py + 1) / height;
+
+                    const topFade = smoothstep(0.05, 0.34, ny);
+                    if (topFade <= 0.002) continue;
+
+                    const globalRow = Math.round((stripTopInt + py) / CELL);
+                    const bayerRow = (((globalRow % 8) + 8) % 8) * 8;
+
+                    for (let c = 0; c < cols; c++) {
+                        const px = c * CELL;
+
+                        const idleY = colIdleWaveY[c];
+                        const idleDist = idleY > ny ? (idleY - ny) : 0;
+                        const vIdle = 0.86 * Math.exp(-idleDist * 15.5) + 0.23 * Math.exp(-idleDist * 5.2);
+
+                        let v = vIdle;
+                        if (blend > 0.005) {
+                            const waveY = colAudioWaveY[c];
+                            const energy = colAudioEnergy[c];
+
+                            const dLine = Math.abs(ny - waveY);
+                            const ridge = (0.74 + energy * 0.26) * Math.exp(-dLine * 19.0);
+
+                            let body = 0;
+                            if (ny >= waveY) {
+                                const depth = ny - waveY;
+                                body = 0.68 + 0.28 * smoothstep(0.0, 0.22, depth);
+                            } else {
+                                const above = waveY - ny;
+                                body = (0.34 + energy * 0.16) * Math.exp(-above * 8.2);
+                            }
+
+                            const vAudio = Math.min(1.05, Math.max(ridge, body));
+                            v = vIdle * (1 - blend) + vAudio * blend;
+                        }
+
+                        for (let i = 0; i < activeBlobs.length; i++) {
+                            const b = activeBlobs[i];
+                            const dx = px - b.x;
+                            const dy = (py - b.y) * b.stretchY;
+                            const d2 = dx * dx + dy * dy;
+                            if (d2 < b.maxD2) {
+                                v += b.power * Math.exp(-d2 * b.invR2);
+                            }
+                        }
+
+                        // Geniş, yumuşak ve yapışmayan hafif ışık nefesi
+                        if (hasMouse) {
+                            const mdx = px - mouse.x;
+                            const mdy = (py - mouse.y) * 0.85;
+                            const md2 = mdx * mdx + mdy * mdy;
+                            if (md2 < mouseMaxD2) {
+                                v += mouseAuraPower * Math.exp(-md2 * mouseInvR2);
+                            }
+                        }
+
+                        v *= topFade;
+
+                        if (v <= 0.04) continue;
+                        v = (v - 0.04) / 0.96;
+                        if (v > 1) v = 1;
+
+                        const scaled = v * MAX_IDX;
+                        let idx = scaled | 0;
+                        if (idx < MAX_IDX) {
+                            if (scaled - idx > BAYER8[bayerRow + (c & 7)]) {
+                                idx++;
+                            }
+                        } else {
+                            idx = MAX_IDX;
+                        }
+
+                        if (idx > 0) {
+                            buckets[idx].push(px, py);
                         }
                     }
                 }
-                requestAnimationFrame(animate);
+
+                for (let k = 1; k <= MAX_IDX; k++) {
+                    const pts = buckets[k];
+                    const len = pts.length;
+                    if (len === 0) continue;
+
+                    ctx.fillStyle = PALETTE[k];
+                    ctx.beginPath();
+                    for (let i = 0; i < len; i += 2) {
+                        ctx.rect(pts[i], pts[i + 1], DOT, DOT);
+                    }
+                    ctx.fill();
+                }
             }
-            animate();
+
+            requestAnimationFrame(render);
+        })();
+
+        // --- YENİ: YUKARIDAYKEN EKRAN ALTINDA BELİRGİN ÇALAN & YAVAŞÇA SÖNEN RİTİM ŞERİDİ ---
+        (function() {
+            const dockEl = document.getElementById('ambient-audio-dock');
+            const canvas = document.getElementById('ambient-dock-canvas');
+            const footerStrip = document.getElementById('ascii-footer-strip');
+            if (!dockEl || !canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const CELL = 4;
+            const DOT = 2;
+
+            // 8x8 Bayer Matrisi (64 seviye -> kapanırken noktalar tek tek kadife gibi söner)
+            const BAYER8 = new Float32Array([
+                 0, 32,  8, 40,  2, 34, 10, 42,
+                48, 16, 56, 24, 50, 18, 58, 26,
+                12, 44,  4, 36, 14, 46,  6, 38,
+                60, 28, 52, 20, 62, 30, 54, 22,
+                 3, 35, 11, 43,  1, 33,  9, 41,
+                51, 19, 59, 27, 49, 17, 57, 25,
+                15, 47,  7, 39, 13, 45,  5, 37,
+                63, 31, 55, 23, 61, 29, 53, 21
+            ].map(v => (v + 0.5) / 64));
+
+            // Yazıların üzerinde net seçilen, göz almayan ama daha belirgin kırmızı -> kırık beyaz paleti
+            const PALETTE = [
+                null,       // 0: Şeffaf
+                '#2b0508',  // 1: Derin bordo dış sınır
+                '#4d090f',  // 2: Koyu bordo
+                '#751118',  // 3: Canlı mat marka kırmızısı
+                '#9c1b23',  // 4: Net kırmızı
+                '#ba343c',  // 5: Kırmızı-gül geçişi
+                '#c67c80',  // 6: Açık gül ara ton
+                '#d2ccce'   // 7: Net okunan, parlamayan kırık beyaz sırt
+            ];
+            const MAX_IDX = PALETTE.length - 1;
+            const buckets = Array.from({ length: PALETTE.length }, () => []);
+
+            let width = 0, height = 0, cols = 0, rows = 0;
+            let colWaveY = new Float32Array(0);
+            let colEnergy = new Float32Array(0);
+
+            let playPresence = 0;   // 0..1: Radyo açılınca yumuşak yükselir, kapanınca ~2.6 sn yavaşça söner
+            let awayFactor = 0;     // 0..1: Footer'dan uzaklaştıkça 1 olur, footer görünürken 0 olur
+            let isCleared = true;
+            let time = 0;
+            let lastTs = 0;
+
+            window.MBKDockAlpha = 0;
+
+            function smoothstep(edge0, edge1, x) {
+                const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+                return t * t * (3 - 2 * t);
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const rect = dockEl.getBoundingClientRect();
+                width = Math.max(1, Math.floor(rect.width));
+                height = Math.max(1, Math.floor(rect.height));
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                cols = Math.ceil(width / CELL);
+                rows = Math.ceil(height / CELL);
+                colWaveY = new Float32Array(cols);
+                colEnergy = new Float32Array(cols);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            function renderDock(ts) {
+                requestAnimationFrame(renderDock);
+                if (width === 0 || document.hidden) {
+                    lastTs = ts;
+                    return;
+                }
+
+                const dt = lastTs ? Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+                lastTs = ts;
+                const dt60 = dt * 60;
+
+                if (typeof window.updateMBKAudio === 'function') {
+                    window.updateMBKAudio(ts);
+                }
+
+                const st = window.MBKAudioState;
+                const isPlayingNow = !!(st && st.playing);
+
+                // 1. Oynatma varlığı: Açılırken ~0.95 sn yumuşak giriş, kapatılınca ~2.6 sn yavaş sönme
+                if (isPlayingNow) {
+                    playPresence = Math.min(1, playPresence + dt * 1.05);
+                } else {
+                    playPresence = Math.max(0, playPresence - dt * 0.38);
+                }
+
+                // 2. Footer görünürlük kontrolü: Asıl footer şeridi ekrana girerken minimal şerit yumuşakça çekilir
+                let targetAway = 1;
+                if (footerStrip) {
+                    const fTop = footerStrip.getBoundingClientRect().top;
+                    const vh = window.innerHeight;
+                    targetAway = smoothstep(vh - 135, vh + 24, fTop);
+                }
+                awayFactor += (targetAway - awayFactor) * (1 - Math.pow(1 - 0.12, dt60));
+
+                const easedPlay = playPresence * playPresence * (3 - 2 * playPresence);
+                const dockAlpha = easedPlay * awayFactor;
+                window.MBKDockAlpha = dockAlpha;
+
+                if (dockAlpha <= 0.002) {
+                    if (!isCleared) {
+                        ctx.clearRect(0, 0, width, height);
+                        isCleared = true;
+                    }
+                    return;
+                }
+                isCleared = false;
+
+                const audioBass = st ? st.bass : 0;
+                const wf = st ? st.waveform : null;
+                const sp = st ? st.spectrum : null;
+                const wfLen = wf ? wf.length : 0;
+
+                time += (0.0042 + audioBass * 0.0030) * dt60;
+
+                // Belirgin ama zarif minimal ritim dalgası profili
+                for (let c = 0; c < cols; c++) {
+                    const nx = (c * CELL + 1) / width;
+
+                    let wSample = 0;
+                    let sSample = 0;
+                    if (wfLen > 1) {
+                        const fPos = nx * (wfLen - 1);
+                        const i0 = fPos | 0;
+                        const i1 = i0 < wfLen - 1 ? i0 + 1 : i0;
+                        const frac = fPos - i0;
+                        wSample = wf[i0] * (1 - frac) + wf[i1] * frac;
+                        sSample = sp[i0] * (1 - frac) + sp[i1] * frac;
+                    }
+
+                    const sideSoft = 0.76 + 0.24 * Math.sin(nx * Math.PI);
+                    const baseBreath = 0.028 * Math.sin(nx * 6.0 + time * 0.45) + 0.016 * Math.cos(nx * 12.5 - time * 0.6);
+
+                    // Kapatılırken (easedPlay -> 0) dalga fiziksel olarak da aşağı doğru süzülüp düzleşir
+                    const activeLift = (Math.min(0.48, sSample * 0.56) + wSample * 0.22) * sideSoft * (0.25 + 0.75 * easedPlay);
+                    let targetY = (0.90 - (1 - easedPlay) * 0.08) - baseBreath * easedPlay - activeLift;
+
+                    if (targetY < 0.24) targetY = 0.24;
+                    if (targetY > 0.99) targetY = 0.99;
+
+                    colWaveY[c] = targetY;
+                    colEnergy[c] = Math.min(1, sSample * 0.85 + Math.abs(wSample) * 0.70);
+                }
+
+                for (let k = 1; k <= MAX_IDX; k++) buckets[k].length = 0;
+                ctx.clearRect(0, 0, width, height);
+
+                // Önce dockAlpha ile orantılı yumuşak siyah alt gölge çiz:
+                // Arkadaki beyaz yazılar ("Game Developer", "Designer" vb.) waveform'u yutmaz,
+                // radyo kapanınca veya footer'a inince gölge de tamamen kaybolur.
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+                bgGrad.addColorStop(0.00, 'rgba(0, 0, 0, 0)');
+                bgGrad.addColorStop(0.32, `rgba(0, 0, 0, ${(0.52 * dockAlpha).toFixed(3)})`);
+                bgGrad.addColorStop(0.68, `rgba(0, 0, 0, ${(0.86 * dockAlpha).toFixed(3)})`);
+                bgGrad.addColorStop(1.00, `rgba(0, 0, 0, ${(0.97 * dockAlpha).toFixed(3)})`);
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                // 4px ızgarayı ekranın global koordinatına kilitle
+                const dockTopInt = Math.round(dockEl.getBoundingClientRect().top);
+                const phaseY = ((CELL - (dockTopInt % CELL)) % CELL + CELL) % CELL;
+
+                for (let r = 0; r < rows; r++) {
+                    const py = r * CELL + phaseY;
+                    if (py >= height) break;
+                    const ny = (py + 1) / height;
+
+                    const topFade = smoothstep(0.04, 0.28, ny);
+                    if (topFade <= 0.003) continue;
+
+                    const globalRow = Math.round((dockTopInt + py) / CELL);
+                    const bayerRow = (((globalRow % 8) + 8) % 8) * 8;
+
+                    for (let c = 0; c < cols; c++) {
+                        const px = c * CELL;
+                        const waveY = colWaveY[c];
+                        const energy = colEnergy[c];
+
+                        // 1. Daha belirgin kırık beyaz sırt hattı
+                        const dLine = Math.abs(ny - waveY);
+                        const ridge = (0.78 + energy * 0.28) * Math.exp(-dLine * 14.5);
+
+                        // 2. Çizginin altı dolgun kırmızı-beyaz, üstü yumuşak kırmızı hale
+                        let body = 0;
+                        if (ny >= waveY) {
+                            const depth = ny - waveY;
+                            body = 0.66 + 0.34 * smoothstep(0.0, 0.24, depth);
+                        } else {
+                            const above = waveY - ny;
+                            body = (0.34 + energy * 0.20) * Math.exp(-above * 6.8);
+                        }
+
+                        // dockAlpha çarpımı sayesinde kapanırken Bayer 8x8 noktaları tek tek seyrelip yavaşça söner
+                        let v = Math.max(ridge, body) * topFade * dockAlpha;
+                        if (v <= 0.032) continue;
+
+                        v = (v - 0.032) / 0.968;
+                        if (v > 1) v = 1;
+
+                        const scaled = v * MAX_IDX;
+                        let idx = scaled | 0;
+                        if (idx < MAX_IDX) {
+                            if (scaled - idx > BAYER8[bayerRow + (c & 7)]) {
+                                idx++;
+                            }
+                        } else {
+                            idx = MAX_IDX;
+                        }
+
+                        if (idx > 0) {
+                            buckets[idx].push(px, py);
+                        }
+                    }
+                }
+
+                for (let k = 1; k <= MAX_IDX; k++) {
+                    const pts = buckets[k];
+                    const len = pts.length;
+                    if (len === 0) continue;
+
+                    ctx.fillStyle = PALETTE[k];
+                    ctx.beginPath();
+                    for (let i = 0; i < len; i += 2) {
+                        ctx.rect(pts[i], pts[i + 1], DOT, DOT);
+                    }
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(renderDock);
         })();
 
         // --- JELLY CURSOR ---
@@ -503,6 +1827,81 @@
             window.addEventListener('resize', updateTarget);
             updateTarget();
             smoothScrollAnim();
+        })();
+
+        // --- AKILLI HEADER: SADECE GERÇEK İÇERİK/YAZI İLE ÇAKIŞINCA YUKARI KAYBOLUR ---
+        (function() {
+            const header = document.querySelector('header');
+            if (!header) return;
+
+            // Tüm sayfalarla uyumlu gerçek içerik blokları (boş section padding'lerini değil, gerçek yazı/görsel/formları izler)
+            const contentSelector = [
+                'section h1', 'section h2', 'section h3', 'section p', 'section form',
+                '.section-wrapper h1', '.section-wrapper h2', '.section-wrapper h3', '.section-wrapper p',
+                '.profile-container', '.hero-name', '.hero-titles', '.marquee-container',
+                '.about-photo-wrapper', '.shelf-wrapper', '.game-section-layout',
+                '.itch-widget-container', '.drag-wrapper-mask',
+                '.footer-left', '.footer-center', '.footer-right', '.copyright'
+            ].join(', ');
+
+            let isHidden = false;
+            let rafPending = false;
+
+            function checkHeaderOverlap() {
+                rafPending = false;
+
+                // Tam ekran menü açıksa veya sayfanın en tepesindeysek header her zaman görünür kalır
+                if (document.body.classList.contains('menu-open') || window.scrollY <= 4) {
+                    if (isHidden) {
+                        header.classList.remove('header-hidden');
+                        isHidden = false;
+                    }
+                    return;
+                }
+
+                // Sabit header yüksekliği (transform uygulansa bile offsetHeight doğru değeri verir)
+                const headerH = header.offsetHeight || 80;
+                // Sınırda titreme olmaması için küçük histerezis aralığı
+                const thresholdY = headerH + (isHidden ? 34 : 20);
+
+                const elements = document.querySelectorAll(contentSelector);
+                let overlapsContent = false;
+
+                for (let i = 0; i < elements.length; i++) {
+                    const el = elements[i];
+                    if (el.offsetParent === null) continue; // Gizli elementleri atla
+                    const rect = el.getBoundingClientRect();
+                    if (rect.height === 0) continue;
+
+                    // İçerik gerçekten header'ın dikey bandına girdiyse çakışma var
+                    if (rect.top < thresholdY && rect.bottom > 4) {
+                        overlapsContent = true;
+                        break;
+                    }
+                }
+
+                if (overlapsContent && !isHidden) {
+                    header.classList.add('header-hidden');
+                    isHidden = true;
+                } else if (!overlapsContent && isHidden) {
+                    header.classList.remove('header-hidden');
+                    isHidden = false;
+                }
+            }
+
+            window.checkHeaderOverlap = checkHeaderOverlap;
+
+            function onScrollOrResize() {
+                if (!rafPending) {
+                    rafPending = true;
+                    requestAnimationFrame(checkHeaderOverlap);
+                }
+            }
+
+            window.addEventListener('scroll', onScrollOrResize, { passive: true });
+            window.addEventListener('resize', onScrollOrResize, { passive: true });
+            window.addEventListener('load', checkHeaderOverlap);
+            checkHeaderOverlap();
         })();
     </script>
 </body>
