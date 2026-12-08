@@ -284,7 +284,30 @@
     </style>
 </head>
 <body>
-
+<!-- RADYO İNAKTİF MODU (Tekrar açmak için bu bloğu silmeniz yeterli) -->
+<style>
+    #mbk-radio-player,
+    #ambient-audio-dock {
+        display: none !important;
+        pointer-events: none !important;
+    }
+</style>
+<script>
+    (function() {
+        const streamEl = document.getElementById('frisky-stream');
+        if (streamEl) {
+            streamEl.pause();
+            streamEl.removeAttribute('src');
+            streamEl.innerHTML = '';
+        }
+        window.toggleRadio = function() {};
+        window.setVolume = function() {};
+        if (window.MBKAudioState) {
+            window.MBKAudioState.playing = false;
+            window.MBKAudioState.blend = 0;
+        }
+    })();
+</script>
     <div id="ra-scroll-track"><div id="ra-scroll-bar"></div></div>
 
     <canvas id="dot-matrix-bg"></canvas>
