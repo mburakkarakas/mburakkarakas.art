@@ -2,25 +2,52 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mburakkarakas.art/</loc>
-    <lastmod>2026-01-30</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <priority>1.00</priority>
   </url>
-  
   <url>
     <loc>https://mburakkarakas.art/projects</loc>
-    <lastmod>2026-01-30</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.90</priority>
   </url>
-  
   <url>
     <loc>https://mburakkarakas.art/about</loc>
-    <lastmod>2026-01-30</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.80</priority>
   </url>
-  
   <url>
     <loc>https://mburakkarakas.art/contact</loc>
-    <lastmod>2026-01-30</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/SYNTHESIS</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/ala-koylu</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Hatun</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Lazuri</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Munzur</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.75</priority>
   </url>
 </urlset>
