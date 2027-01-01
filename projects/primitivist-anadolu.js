@@ -14,6 +14,11 @@
         {
             slug: 'ala-koylu',
             title: 'AlaKöylü',
+            storyTitle: 'On the Trail of Journey and Migration',
+            storyParagraphs: [
+                "Ala Köylü is a character shaped by stories of migration stretching from Anatolia to Istanbul and the feeling of being caught between two worlds. The plain habits of rural life, along with both curiosity and estrangement toward the metropolis, form the foundation of the character's visual world.",
+                "The ferry in the right corner is not merely a means of transport, but an element representing the state of transition created by leaving Anatolia and arriving in Istanbul. The zigzag lines between them make visible the rush of this journey, the noise of the city, and the turbulence in the mind. With an elongated, angular face, dark shadows, and halftone textures, the figure carries the traces of where he came from while turning into a rural portrait trying to adapt to a new city."
+            ],
             cover: '/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü-kapak.png',
             coverCanvas: 'standard',
             artwork: '/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü.png',
@@ -23,6 +28,11 @@
         {
             slug: 'hatun',
             title: 'Hatun',
+            storyTitle: 'On the Trail of Soil and Patience',
+            storyParagraphs: [
+                "Hatun is a character shaped by the everyday life of rural Anatolia, the quiet bond formed with nature, and the traditional female figure. The plain texture of the steppe, the slow cycle of the seasons, and a life tied to the soil form the foundation of the character's visual world.",
+                "The flowered field divided into geometric segments beneath her and the bent-trunked tree at her back are not merely depictions of nature, but elements representing resilience and rootedness against time. With a purple floral headscarf and simple pink and blue garments, the figure holds a resolute yet inward posture, reflecting the patient face of her geography. The sparse leaves on the tree's thin branches and the small fly circling nearby complete this plain, realistic village cycle."
+            ],
             cover: '/projects/Primitivist-Anadolu/Hatun/hatun-kapak.png',
             coverCanvas: 'tall',
             artwork: '/projects/Primitivist-Anadolu/Hatun/hatun.png',
@@ -32,6 +42,12 @@
         {
             slug: 'lazuri',
             title: 'Lazuri',
+            storyTitle: 'Lazuri',
+            storyParagraphs: [
+                "Lazuri is a character shaped by the distinctive geography and everyday living culture of the Black Sea region. The green of the tea gardens, the humid mountain slopes, and agricultural life sustained across generations form the foundation of the character's visual world.",
+                "The basket on the figure's back is not merely a farming tool, but an element representing the region's culture of production and daily labor. Cutting tea branches with shears in hand, transferring the gathered leaves into the basket, and taking part in this cycle turns the character into a natural extension of the surrounding landscape. The corn plant and tea leaves in the background complete the visual unity of this life.",
+                "In Lazuri's world, there are small yet meaningful details rather than grand narratives. A tea leaf being snipped, a basket carried on the back, the abundance offered by the soil, and the everyday relationship between human and nature remind us that the Black Sea is not merely scenery, but carries its own distinct culture of labor and living."
+            ],
             cover: '/projects/Primitivist-Anadolu/Lazuri/lazuri-kapak.png',
             coverCanvas: 'tall',
             artwork: '/projects/Primitivist-Anadolu/Lazuri/lazuri.png',
@@ -41,6 +57,11 @@
         {
             slug: 'munzur',
             title: 'Munzur',
+            storyTitle: 'On the Trail of Water and Freedom',
+            storyParagraphs: [
+                "Munzur is a character shaped by the steep mountains, fierce rivers, and ancient nature narratives of Eastern Anatolia. The harsh climate of the geography, the energy of surging waters, and a free spirit formed in close contact with nature form the foundation of the character's visual world.",
+                "The blue wings spilling from the figure's back and the motion lines around them are not merely fantastical elements, but symbols of the river's unstoppable flow and nature's freedom. With a textured beard, diagonal posture, and wide gaze, the figure carries both the exuberance and harshness of the land at once. The green shirt and sharply contoured red lips complete the visual unity of this dynamic composition."
+            ],
             cover: '/projects/Primitivist-Anadolu/Munzur/munzur-kapak.png',
             coverCanvas: 'standard',
             artwork: '/projects/Primitivist-Anadolu/Munzur/munzur.png',
@@ -93,14 +114,68 @@
     const galleryGrid = document.getElementById('pa-gallery-grid');
     const detailView = document.getElementById('pa-detail-view');
     const slideTrack = document.getElementById('pa-slide-track');
+    const artworkSlide = modalEl.querySelector('.pa-slide-artwork');
     const artworkFrame = document.getElementById('pa-artwork-frame');
     const artworkImg = document.getElementById('pa-artwork-img');
     const artworkSpinner = document.getElementById('pa-artwork-spinner');
+    const zoomControlsEl = modalEl.querySelector('.pa-zoom-controls');
     const zoomOutBtn = document.getElementById('pa-zoom-out');
     const zoomResetBtn = document.getElementById('pa-zoom-reset');
     const zoomInBtn = document.getElementById('pa-zoom-in');
     const arrowPrev = document.getElementById('pa-arrow-prev');
     const arrowNext = document.getElementById('pa-arrow-next');
+
+    // Eser görseli + sağ yan metin sütunu yerleşimini kur (projects/index.html yapısını bozmadan)
+    let storyCol = document.getElementById('pa-artwork-story');
+    if (artworkSlide && artworkFrame && !storyCol) {
+        const artworkCol = document.createElement('div');
+        artworkCol.className = 'pa-artwork-col';
+        artworkSlide.insertBefore(artworkCol, artworkFrame);
+        artworkCol.appendChild(artworkFrame);
+        if (zoomControlsEl) {
+            artworkCol.appendChild(zoomControlsEl);
+        }
+        storyCol = document.createElement('aside');
+        storyCol.id = 'pa-artwork-story';
+        storyCol.className = 'pa-story-col';
+        storyCol.setAttribute('aria-live', 'polite');
+        artworkSlide.appendChild(storyCol);
+    }
+
+    function renderArtworkStory(item) {
+        if (!storyCol || !item) return;
+        storyCol.innerHTML = '';
+
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'pa-story-title pa-story-block';
+        titleEl.style.setProperty('--pa-story-delay', '0s');
+        titleEl.textContent = item.storyTitle || item.title;
+        storyCol.appendChild(titleEl);
+
+        const paragraphs = Array.isArray(item.storyParagraphs) ? item.storyParagraphs : [];
+        paragraphs.forEach(function (text, idx) {
+            const p = document.createElement('p');
+            p.className = 'pa-story-para pa-story-block';
+            p.style.setProperty('--pa-story-delay', ((idx + 1) * 0.16).toFixed(2) + 's');
+            p.textContent = text;
+            storyCol.appendChild(p);
+        });
+    }
+
+    function triggerStoryReveal() {
+        if (!storyCol) return;
+        storyCol.hidden = false;
+        storyCol.scrollTop = 0;
+        storyCol.classList.remove('is-revealing');
+        void storyCol.offsetWidth;
+        storyCol.classList.add('is-revealing');
+    }
+
+    function hideStoryForVideo() {
+        if (!storyCol) return;
+        storyCol.classList.remove('is-revealing');
+        storyCol.hidden = true;
+    }
 
     // Özel video oynatıcı elemanları
     const videoPlayer = document.getElementById('pa-video-player');
@@ -534,6 +609,7 @@
         galleryView.scrollTop = 0;
         detailView.hidden = true;
         slideTrack.classList.remove('is-timelapse');
+        hideStoryForVideo();
         updateArrowsAndMeta();
         syncModalTopbarVisibility();
         triggerGalleryStagger();
@@ -600,7 +676,13 @@
         }
 
         if (targetMedia === 'timelapse' && hasVideo) {
+            renderArtworkStory(item);
+            hideStoryForVideo();
             ensureVideoLoaded(item);
+        } else {
+            renderArtworkStory(item);
+            if (artworkSlide) artworkSlide.scrollTop = 0;
+            triggerStoryReveal();
         }
 
         updateArrowsAndMeta();
@@ -618,6 +700,7 @@
 
         state.media = 'timelapse';
         resetZoom(true);
+        hideStoryForVideo();
         ensureVideoLoaded(item);
         slideTrack.classList.add('is-timelapse');
         updateArrowsAndMeta();
@@ -632,6 +715,8 @@
         videoEl.pause();
         state.media = 'artwork';
         slideTrack.classList.remove('is-timelapse');
+        if (artworkSlide) artworkSlide.scrollTop = 0;
+        triggerStoryReveal();
         updateArrowsAndMeta();
         updateUrl(PA_SERIES_URL + '/' + item.slug);
     }
@@ -649,6 +734,7 @@
         modalEl.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('pa-modal-open');
         document.body.classList.remove('pa-video-hover');
+        hideStoryForVideo();
         syncModalTopbarVisibility();
         updateUrl(PA_PROJECTS_URL);
 
@@ -684,7 +770,7 @@
         }
         if (
             e.target.closest('#pa-modal-body') &&
-            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-zoom-controls, .pa-video-player, .pa-slide-arrow')
+            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-zoom-controls, .pa-story-col, .pa-video-player, .pa-slide-arrow')
         ) {
             closeModal();
         }

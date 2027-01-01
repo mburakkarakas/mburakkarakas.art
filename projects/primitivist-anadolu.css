@@ -589,10 +589,98 @@ body.pa-modal-open {
     display: none !important;
 }
 
-/* Asıl eser görseli: kırpılmadan orijinal oranı + 1x-3.5x zoom & pan */
+/* Asıl eser görseli + sağ yan sütunda başlık & metin (1x-3.5x zoom & pan korunur) */
 .pa-slide-artwork {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 3vw, 44px);
+    padding: 4px clamp(6px, 1.5vw, 18px);
+}
+
+.pa-artwork-col {
+    flex: 1 1 58%;
+    min-width: 0;
+    height: 100%;
+    display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 10px;
+}
+
+.pa-story-col {
+    flex: 0 1 42%;
+    min-width: 260px;
+    max-width: 460px;
+    max-height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 10px 8px 0;
+    box-sizing: border-box;
+    text-align: left;
+    -webkit-overflow-scrolling: touch;
+}
+
+.pa-story-col[hidden] {
+    display: none !important;
+}
+
+@keyframes pa-story-reveal {
+    0% {
+        clip-path: inset(0 100% 0 0);
+        transform: translate3d(-14px, 0, 0);
+        opacity: 0;
+    }
+    100% {
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+.pa-story-block {
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-14px, 0, 0);
+    opacity: 0;
+    will-change: clip-path, transform, opacity;
+}
+
+.pa-story-col.is-revealing .pa-story-block {
+    animation: pa-story-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--pa-story-delay, 0s) both;
+}
+
+.pa-story-title {
+    margin: 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(1.4rem, 2vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+}
+
+.pa-story-para {
+    margin: 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(0.98rem, 1.18vw, 1.12rem);
+    font-weight: 500;
+    line-height: 1.62;
+    color: #dcdcdc;
+    letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pa-story-block,
+    .pa-story-col.is-revealing .pa-story-block {
+        animation: none !important;
+        clip-path: inset(0 0 0 0) !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
 }
 
 .pa-artwork-frame {
@@ -1170,6 +1258,48 @@ body.pa-modal-open {
         font-size: 1.25rem;
     }
 
+    /* Mobil (360px/390px/430px): görsel üstte, başlık & açıklama taşmadan görselin altında */
+    .pa-slide-artwork {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        overflow-y: auto;
+        gap: 16px;
+        padding: 4px 4px 16px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pa-artwork-col {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+    }
+
+    .pa-artwork-frame {
+        flex: 0 0 auto;
+        height: clamp(250px, 48dvh, 410px);
+    }
+
+    .pa-story-col {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        max-height: none;
+        overflow: visible;
+        padding: 4px 6px 8px;
+        gap: 12px;
+    }
+
+    .pa-story-title {
+        font-size: clamp(1.25rem, 5.4vw, 1.55rem);
+    }
+
+    .pa-story-para {
+        font-size: clamp(0.95rem, 3.8vw, 1.04rem);
+        line-height: 1.6;
+    }
+
     .pa-video-wrap,
     .pa-video-el {
         max-height: calc(100dvh - 260px);
@@ -1291,6 +1421,44 @@ body.pa-modal-open {
         width: min(100cqw, calc(100cqh * 4 / 3));
         height: min(100cqh, calc(100cqw * 3 / 4));
         aspect-ratio: auto;
+    }
+
+    .pa-slide-artwork {
+        flex-direction: row;
+        align-items: center;
+        overflow: hidden;
+        gap: 16px;
+        padding: 4px;
+    }
+
+    .pa-artwork-col {
+        flex: 1 1 56%;
+        height: 100%;
+    }
+
+    .pa-artwork-frame {
+        flex: 1 1 auto;
+        height: 100%;
+    }
+
+    .pa-story-col {
+        flex: 0 1 44%;
+        min-width: 0;
+        max-width: 44%;
+        max-height: 100%;
+        overflow-y: auto;
+        justify-content: flex-start;
+        padding: 4px 6px 4px 0;
+        gap: 8px;
+    }
+
+    .pa-story-title {
+        font-size: 1.15rem;
+    }
+
+    .pa-story-para {
+        font-size: 0.88rem;
+        line-height: 1.5;
     }
 
     .pa-cover-caption {
