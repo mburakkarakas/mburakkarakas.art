@@ -12,31 +12,13 @@
     /* Tüm eserler tek düzenli dizide (yalnızca -Kapak ve -Video dosyaları) */
     const AA_ARTWORKS = [
         {
-            slug: 'fountain-of-ahmed-iii',
-            name: 'Fountain of Ahmed III',
-            title: 'Tulip Period Architecture // Fountain of Ahmed III',
+            slug: 'ortakoy-mosque',
+            name: 'Ortakoy Mosque',
+            title: 'Neo-Baroque Architecture // Ortakoy Mosque',
             year: '2026',
-            cover: '/projects/AsciiAnatolia/3. Ahmet Çeşmesi/III-Ahmet-Cesmesi-Kapak.png',
-            video: '/projects/AsciiAnatolia/3. Ahmet Çeşmesi/III-Ahmet-Cesmesi-Video.mp4',
-            youtubeUrl: 'https://youtu.be/8-JGOvfRXVE'
-        },
-        {
-            slug: 'st-anthony-of-padua',
-            name: 'The Church of St. Anthony of Padua',
-            title: 'Venetian Neo-Gothic Architecture // The Church of St. Anthony of Padua',
-            year: '2026',
-            cover: '/projects/AsciiAnatolia/Aziz Antuan Kilisesi/Aziz-Antuan-Kapak.png',
-            video: '/projects/AsciiAnatolia/Aziz Antuan Kilisesi/Aziz-Antuan-Video.mp4',
-            youtubeUrl: 'https://youtu.be/MuYgT_mqvdA'
-        },
-        {
-            slug: 'bulgarian-st-stephen-church',
-            name: 'Bulgarian St. Stephen Church',
-            title: 'Neo-Byzantine Architecture // Bulgarian St. Stephen Church',
-            year: '2026',
-            cover: '/projects/AsciiAnatolia/Demir Kilise/Demir-Kilise-Kapak.png',
-            video: '/projects/AsciiAnatolia/Demir Kilise/Demir-Kilise-Video.mp4',
-            youtubeUrl: 'https://youtu.be/FUeielz3m7c'
+            cover: '/projects/AsciiAnatolia/Ortaköy Camii/Ortakoy-Camii-Kapak.jpeg',
+            video: '/projects/AsciiAnatolia/Ortaköy Camii/Ortakoy-Video.mp4',
+            youtubeUrl: 'https://youtu.be/5u-BsD1LOtU'
         },
         {
             slug: 'izmir-clock-tower',
@@ -48,13 +30,31 @@
             youtubeUrl: 'https://youtu.be/G7AqpbBy6sc'
         },
         {
-            slug: 'ortakoy-mosque',
-            name: 'Ortakoy Mosque',
-            title: 'Neo-Baroque Architecture // Ortakoy Mosque',
+            slug: 'fountain-of-ahmed-iii',
+            name: 'Fountain of Ahmed III',
+            title: 'Tulip Period Architecture // Fountain of Ahmed III',
             year: '2026',
-            cover: '/projects/AsciiAnatolia/Ortaköy Camii/Ortakoy-Camii-Kapak.jpeg',
-            video: '/projects/AsciiAnatolia/Ortaköy Camii/Ortakoy-Video.mp4',
-            youtubeUrl: 'https://youtu.be/5u-BsD1LOtU'
+            cover: '/projects/AsciiAnatolia/3. Ahmet Çeşmesi/III-Ahmet-Cesmesi-Kapak.png',
+            video: '/projects/AsciiAnatolia/3. Ahmet Çeşmesi/III-Ahmet-Cesmesi-Video.mp4',
+            youtubeUrl: 'https://youtu.be/8-JGOvfRXVE'
+        },
+        {
+            slug: 'bulgarian-st-stephen-church',
+            name: 'Bulgarian St. Stephen Church',
+            title: 'Neo-Byzantine Architecture // Bulgarian St. Stephen Church',
+            year: '2026',
+            cover: '/projects/AsciiAnatolia/Demir Kilise/Demir-Kilise-Kapak.png',
+            video: '/projects/AsciiAnatolia/Demir Kilise/Demir-Kilise-Video.mp4',
+            youtubeUrl: 'https://youtu.be/FUeielz3m7c'
+        },
+        {
+            slug: 'st-anthony-of-padua',
+            name: 'The Church of St. Anthony of Padua',
+            title: 'Venetian Neo-Gothic Architecture // The Church of St. Anthony of Padua',
+            year: '2026',
+            cover: '/projects/AsciiAnatolia/Aziz Antuan Kilisesi/Aziz-Antuan-Kapak.png',
+            video: '/projects/AsciiAnatolia/Aziz Antuan Kilisesi/Aziz-Antuan-Video.mp4',
+            youtubeUrl: 'https://youtu.be/MuYgT_mqvdA'
         }
     ];
 
