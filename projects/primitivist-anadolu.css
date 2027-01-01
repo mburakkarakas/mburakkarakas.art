@@ -18,15 +18,19 @@ body.pa-modal-open {
     overflow: hidden !important;
 }
 
-/* --- 1. /projects SADE KUTUSUZ PRIMITIVIST ANADOLU GİRİŞİ (3D EFEKTSİZ) --- */
-.pa-showcase-section {
-    padding-top: 120px;
+/* --- 1. /projects SADE KUTUSUZ PRIMITIVIST ANADOLU GİRİŞİ (3D EFEKTSİZ, SOLA YASLI) --- */
+.section-wrapper.pa-showcase-section {
+    align-items: flex-start;
+    padding-top: clamp(168px, 20vh, 220px);
+    padding-left: clamp(50px, 6vw, 90px);
+    padding-right: clamp(24px, 5vw, 50px);
+    box-sizing: border-box;
 }
 
 .pa-showcase-card {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: clamp(24px, 4vw, 48px);
     width: 100%;
     max-width: 900px;
@@ -232,9 +236,9 @@ body.pa-modal-open {
 .pa-software-credit {
     font-family: 'Rajdhani', sans-serif;
     font-size: clamp(0.76rem, 1vw, 0.88rem);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.1em;
-    color: rgba(255, 255, 255, 0.52);
+    color: var(--pa-red);
     white-space: nowrap;
 }
 
@@ -957,14 +961,18 @@ body.pa-modal-open {
    6. MOBİL UYUMLULUK (360px, 390px, 430px — DİKEY VE YATAY)
    ========================================================================== */
 @media (max-width: 768px) {
-    .pa-showcase-section {
-        padding-top: clamp(86px, 13dvh, 108px);
+    .section-wrapper.pa-showcase-section {
+        align-items: flex-start;
+        padding-top: clamp(118px, 17dvh, 148px);
+        padding-left: max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-left));
+        padding-right: max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-right));
     }
 
     .pa-showcase-card {
         flex-direction: column;
-        align-items: center;
-        text-align: center;
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
         gap: clamp(16px, 4.5vw, 22px);
         padding: 0;
         background: transparent;
@@ -1109,13 +1117,17 @@ body.pa-modal-open {
 }
 
 @media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
-    .pa-showcase-section {
-        padding-top: 68px;
+    .section-wrapper.pa-showcase-section {
+        align-items: flex-start;
+        padding-top: 96px;
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
     }
 
     .pa-showcase-card {
         flex-direction: row;
         align-items: center;
+        justify-content: flex-start;
         text-align: left;
         gap: 24px;
         padding: 0;
