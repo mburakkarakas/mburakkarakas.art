@@ -76,7 +76,7 @@
                 const lift = MAX_LIFT * Math.exp(-(d * d) / (2 * WAVE_SIGMA * WAVE_SIGMA));
                 el.style.setProperty('--pa-wave-y', (-lift).toFixed(2) + 'px');
             }
-        });
+        }, { passive: true });
 
         seriesHeadingEl.addEventListener('mouseleave', function () {
             for (let i = 0; i < waveChars.length; i++) {
@@ -377,7 +377,15 @@
         }, 900);
     }
 
-    // Kapak kartlarını DOM'a yerleştir (Logo/ listelenmez; ~90ms kademeli giriş)
+    let galleryBuilt = false;
+
+    // Kapak kartlarını DOM'a yerleştir (Logo/ listelenmez; modal ilk açıldığında yüklenir)
+    function ensureGalleryBuilt() {
+        if (galleryBuilt) return;
+        galleryBuilt = true;
+        buildGallery();
+    }
+
     function buildGallery() {
         galleryGrid.innerHTML = '';
         PA_ARTWORKS.forEach(function (item, idx) {
@@ -514,6 +522,7 @@
     }
 
     function openSeriesModal(skipUrlUpdate) {
+        ensureGalleryBuilt();
         openModalShell();
         resetVideo(false);
         resetZoom(true);
@@ -1016,8 +1025,7 @@
         }
     }
 
-    // Başlat
-    buildGallery();
+    // Başlat (kapaklar modal açılınca yüklenir -> ilk sayfa yükünde 11 MB gereksiz indirme önlenir)
     videoEl.volume = 1;
     updatePlayUI();
     updateVolumeUI();
