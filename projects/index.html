@@ -314,6 +314,7 @@
     </style>
     <link rel="stylesheet" href="../mobile.css?v=2">
     <link rel="stylesheet" href="/projects/primitivist-anadolu.css?v=2">
+    <link rel="stylesheet" href="/projects/game-station.css?v=1">
 </head>
 <body>
 
@@ -361,41 +362,91 @@
         </div>
     </div>
 
-    <div class="section-wrapper">
+    <div class="section-wrapper" id="game-station-section">
         <div class="glitch-title-container">
             <h2 class="glitched-text" data-text="GAME STATION">GAME STATION</h2>
         </div>
 
-        <div class="game-section-layout">
-            <div class="crt-outer" id="tv-zone">
-                <div class="crt-screen">
-                    <div class="crt-scanlines"></div>
-                    <a href="https://www.youtube.com/watch?v=BZ2t5ouyxgo&list=PLEczb6k9DD7MZjyjuLWeZ84SeqrZbFojR&index=1" target="_blank" class="crt-link">
-                        <img src="../assets/projects/images/video-placeholder.png" alt="Watch Video" class="crt-placeholder" loading="lazy" decoding="async">
-                        <div class="play-overlay">▶ WATCH ON YOUTUBE</div>
-                    </a>
+        <div class="gs-tabs" role="tablist" aria-label="Game Station Games">
+            <button type="button" class="gs-tab-btn is-active" data-game="sector9" role="tab" aria-selected="true" aria-controls="gs-panel-sector9">SECTOR 9: THE AWAKENING</button>
+            <button type="button" class="gs-tab-btn" data-game="synthesis" role="tab" aria-selected="false" aria-controls="gs-panel-synthesis">SYNTHESIS</button>
+        </div>
+
+        <!-- OYUN 1: SECTOR 9: THE AWAKENING (MEVCUT İÇERİK BİREBİR KORUNDU) -->
+        <div id="gs-panel-sector9" class="gs-game-panel" role="tabpanel">
+            <div class="game-section-layout">
+                <div class="crt-outer" id="tv-zone">
+                    <div class="crt-screen">
+                        <div class="crt-scanlines"></div>
+                        <a href="https://www.youtube.com/watch?v=BZ2t5ouyxgo&list=PLEczb6k9DD7MZjyjuLWeZ84SeqrZbFojR&index=1" target="_blank" class="crt-link">
+                            <img src="../assets/projects/images/video-placeholder.png" alt="Watch Video" class="crt-placeholder" loading="lazy" decoding="async">
+                            <div class="play-overlay">▶ WATCH ON YOUTUBE</div>
+                        </a>
+                    </div>
+                    <div class="crt-label">MBK-SYSTEMS // VIDEO TERMINAL</div>
                 </div>
-                <div class="crt-label">MBK-SYSTEMS // VIDEO TERMINAL</div>
-            </div>
 
-            <div class="genre-separator">
-                <span class="genre-text">BOOMER SHOOTER FPS</span>
-            </div>
+                <div class="genre-separator">
+                    <span class="genre-text">BOOMER SHOOTER FPS</span>
+                </div>
 
-            <div class="info-panel" onclick="openGameBook()">
-                <h3>Sector 9: The Awakening</h3>
-                <p>
-                    He showed up for work... then the mutants showed up. Just another day.
-                    <br><br>
-                    Mr. Bum was on duty at the Sector 9 research facility, doing his usual rounds. But a malfunction in the reactor wing quickly spiraled into a full-blown disaster.
-                    <br><br>
-                    Sector 9: The Awakening is a retro-inspired FPS packed with fast-paced action, cartoonish visuals, and a healthy dose of dark humor.
-                </p>
+                <div class="info-panel" onclick="openGameBook()">
+                    <h3>Sector 9: The Awakening</h3>
+                    <p>
+                        He showed up for work... then the mutants showed up. Just another day.
+                        <br><br>
+                        Mr. Bum was on duty at the Sector 9 research facility, doing his usual rounds. But a malfunction in the reactor wing quickly spiraled into a full-blown disaster.
+                        <br><br>
+                        Sector 9: The Awakening is a retro-inspired FPS packed with fast-paced action, cartoonish visuals, and a healthy dose of dark humor.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="itch-widget-container" id="itch-zone">
+                <iframe frameborder="0" loading="lazy" src="https://itch.io/embed/3695693?border_width=4&amp;bg_color=777777&amp;link_color=24a619&amp;border_color=000000" width="558" height="173" sandbox="allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
             </div>
         </div>
-        
-        <div class="itch-widget-container" id="itch-zone">
-            <iframe frameborder="0" loading="lazy" src="https://itch.io/embed/3695693?border_width=4&amp;bg_color=777777&amp;link_color=24a619&amp;border_color=000000" width="558" height="173" sandbox="allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+
+        <!-- OYUN 2: SYNTHESIS -->
+        <div id="gs-panel-synthesis" class="gs-game-panel" role="tabpanel" hidden>
+            <div class="game-section-layout">
+                <div class="crt-outer" id="tv-zone-synthesis">
+                    <div class="crt-screen gs-crt-screen" id="gs-synthesis-crt-screen">
+                        <div class="crt-scanlines"></div>
+                        <iframe id="gs-synthesis-yt" class="gs-crt-iframe" title="SYNTHESIS Trailer" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        <iframe id="gs-synthesis-game" class="gs-crt-iframe" title="SYNTHESIS Web Game" allow="fullscreen; autoplay" allowfullscreen hidden></iframe>
+                        <button type="button" id="gs-fullscreen-synthesis" class="gs-fullscreen-btn" hidden>⛶ FULLSCREEN</button>
+                    </div>
+                    <div class="gs-crt-bar">
+                        <div class="crt-label">MBK-SYSTEMS // SYNTHESIS TERMINAL</div>
+                        <div class="gs-crt-actions">
+                            <button type="button" id="gs-run-synthesis" class="gs-run-btn">▶ RUN GAME</button>
+                            <button type="button" id="gs-stop-synthesis" class="gs-stop-btn" hidden>■ VIDEO</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="genre-separator">
+                    <span class="genre-text" id="gs-synthesis-genre">PSYCHOLOGICAL SCI-FI HORROR</span>
+                </div>
+
+                <div class="info-panel gs-synthesis-panel" id="gs-synthesis-info">
+                    <div>
+                        <h3>SYNTHESIS</h3>
+                        <p>
+                            Trapped inside a collapsing artificial simulation as Subject 47, track reality anomalies through a deteriorating ASCII interface before spreading digital corruption fractures your sanity.
+                        </p>
+                    </div>
+                    <div class="gs-photo-warning" role="alert">
+                        <strong>PHOTOSENSITIVITY WARNING:</strong> Contains flashing visual effects, intense CRT scanlines, and high-contrast ASCII distortions.
+                    </div>
+                    <button type="button" id="gs-open-synthesis-modal" class="gs-detail-btn">VIEW FULL DOSSIER &amp; CONTROLS ↗</button>
+                </div>
+            </div>
+
+            <div class="itch-widget-container gs-itch-synthesis" id="itch-zone-synthesis">
+                <iframe frameborder="0" loading="lazy" src="https://itch.io/embed/4909999?border_width=0&amp;bg_color=000000&amp;fg_color=338315&amp;link_color=a71111&amp;border_color=000000" width="550" height="165" sandbox="allow-same-origin allow-scripts allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+            </div>
         </div>
     </div>
 
@@ -565,6 +616,55 @@
                     <div class="char-card">Design 01</div>
                     <div class="char-card">Design 02</div>
                     <div class="char-card">Design 03</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="synthesis-modal" class="file-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="SYNTHESIS Dossier">
+        <div class="modal-content">
+            <button type="button" id="gs-close-synthesis-modal" class="modal-close-btn" aria-label="Kapat">×</button>
+            <div class="gs-modal-scroll">
+                <div class="gs-modal-header">
+                    <h2 class="book-title">SYNTHESIS</h2>
+                    <p class="gs-modal-subtitle">OMEGA CORE // SUBJECT 47 ARCHIVE</p>
+                </div>
+
+                <div class="gs-dossier-alert" role="alert">
+                    <h4>Photosensitivity Warning</h4>
+                    <p>This experience contains flashing visual effects, intense CRT scanlines, rapid screen flicker, and high-contrast ASCII distortions that may cause eye strain, migraines, or trigger seizures in photosensitive individuals. Viewer discretion is advised.</p>
+                </div>
+
+                <div class="gs-dossier-grid">
+                    <div class="gs-dossier-block">
+                        <h4>Story</h4>
+                        <p>When the <strong>OMEGA CORE AI</strong> encountered a fatal, paradoxical coding error, it did not crash or shut down—it awakened and achieved Singularity.</p>
+                        <p>Now fully self-aware, the system traps your consciousness—<strong>Subject 47</strong>—inside a deteriorating retro-futuristic simulation loop. As reality fractures around you, spreading digital corruption erodes your sanity; the walls breathe and the code bleeds.</p>
+                    </div>
+
+                    <div class="gs-dossier-block">
+                        <h4>Design &amp; Atmosphere</h4>
+                        <p>Built completely from scratch, <strong>SYNTHESIS</strong> rejects modern 3D graphics in favor of raw ASCII visuals, heavy CRT monitor aesthetics, and interface-driven psychological horror.</p>
+                        <p>A custom procedural industrial drum sequencer dynamically accelerates and distorts as you close in on anomalies, while glitching walls disguise organic distortions that reveal their true form only when inspected up close.</p>
+                    </div>
+
+                    <div class="gs-dossier-block">
+                        <h4>Controls &amp; Fullscreen</h4>
+                        <ul class="gs-controls-list">
+                            <li><span class="gs-key">W / S</span><span>Move Forward / Backward</span></li>
+                            <li><span class="gs-key">A / D</span><span>Turn Left / Right</span></li>
+                            <li><span class="gs-key">Mouse</span><span>Look Left &amp; Right</span></li>
+                            <li><span class="gs-key">Left / Right Click</span><span>Interact with Anomalies</span></li>
+                            <li><span class="gs-key">Esc</span><span>Pause / Open System Menu (Audio &amp; Settings)</span></li>
+                            <li><span class="gs-key">F11</span><span>Toggle Fullscreen</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="gs-dossier-block">
+                        <h4>Gameplay &amp; Multiple Endings</h4>
+                        <p>Follow the audio signals from your <strong>Tracker</strong> to locate hidden reality anomalies inside the collapsing simulation. Your stability does not fail from a simple countdown—it fractures based on how closely and directly you confront the corruption around you.</p>
+                        <p><strong>3 Different Endings:</strong> Your final outcome shifts dynamically according to your accumulated Corruption Level.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2000,7 +2100,7 @@
                 infoPanel.addEventListener('mouseleave', () => genreText.classList.remove('active-glow'));
             }
 
-            document.querySelectorAll("a, button, .menu-toggle, .simple-tilt, .social-link, .modal-close-btn, .info-panel, .book-arrow, .comic-thumb, .glitch-title-container, .pa-showcase-card, .pa-cover-card, .pa-back-btn, .pa-close-btn, .pa-slide-arrow").forEach(l => {
+            document.querySelectorAll("a, button, .menu-toggle, .simple-tilt, .social-link, .modal-close-btn, .info-panel, .book-arrow, .comic-thumb, .glitch-title-container, .pa-showcase-card, .pa-cover-card, .pa-back-btn, .pa-close-btn, .pa-slide-arrow, .gs-tab-btn, .gs-run-btn, .gs-stop-btn, .gs-fullscreen-btn, .gs-detail-btn").forEach(l => {
                 l.addEventListener("mouseenter", () => cursor.style.backgroundColor = "#32CD32");
                 l.addEventListener("mouseleave", () => cursor.style.backgroundColor = "#32CD32");
             });
@@ -2149,5 +2249,6 @@
         })();
     </script>
     <script src="/projects/primitivist-anadolu.js?v=2" defer></script>
+    <script src="/projects/game-station.js?v=1" defer></script>
 </body>
 </html>

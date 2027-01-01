@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PROJECT: SYNTHESIS</title>
+    <style>
+        /* --- Reset & Genel Stiller --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html {
+            width: 100%; height: 100%;
+            background-color: #000000;
+            font-family: 'Courier New', Courier, monospace;
+            color: #00FF41;
+            overflow: hidden;
+            cursor: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* --- Ortak Efektler --- */
+        .crt-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1) 1px, transparent 1px, transparent 2px);
+            pointer-events: none; z-index: 20; animation: scanline 1s linear infinite; opacity: 0.6;
+        }
+        @keyframes scanline { 0% { background-position: 0 0; } 100% { background-position: 0 10px; } }
+        
+        .vignette {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.95) 100%);
+            pointer-events: none; z-index: 19;
+        }
+
+        #noise-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 18; pointer-events: none; opacity: 0.03;
+        }
+
+        /* --- Intro Terminal --- */
+        #intro-ui {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: flex-start; padding: 8% 12%;
+            z-index: 35; background: #000;
+            font-size: 1.1vw; line-height: 1.7; color: #0F0;
+            text-shadow: 0 0 6px #0F0;
+            white-space: pre-wrap;
+        }
+        #intro-ui .prompt { color: #39FF14; }
+        #intro-ui .warn { color: #F80; }
+        #intro-ui .err { color: #F00; }
+        #intro-ui .dim { opacity: 0.55; }
+        #intro-vol-bars {
+            position: absolute;
+            right: 6%;
+            bottom: 12%;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            gap: 3px;
+            height: 32px;
+            z-index: 36;
+            pointer-events: none;
+        }
+        #intro-vol-bars .vbar {
+            width: 7px;
+            height: 4px;
+            background: #1a3a18;
+            border: 1px solid #2a4a20;
+            transition: height 0.12s linear, background 0.12s, box-shadow 0.12s;
+        }
+        #intro-vol-bars .vbar.on {
+            background: #3a9a40;
+            border-color: #50c050;
+            box-shadow: 0 0 4px rgba(0,200,60,0.35);
+        }
+
+        /* --- Ana Menü Stilleri --- */
+        #menu-ui {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; justify-content: center;
+            align-items: flex-start; padding-left: 15%;
+            z-index: 30; background-color: #000;
+            text-shadow: 0 0 5px #39FF14, 0 0 10px #39FF14;
+            transition: opacity 0.5s;
+            opacity: 0;
+        }
+
+        h1 {
+            font-size: 3.2vw;
+            letter-spacing: 0.55em;
+            margin-bottom: 28px;
+            margin-top: 10px;
+            color: #00FF41;
+            font-weight: normal;
+            text-shadow: 0 0 8px #00FF41, 0 0 20px rgba(0,255,65,0.35);
+            animation: title-glitch 4s infinite;
+        }
+        /* In-place only — no position shift */
+        @keyframes title-glitch {
+            0%, 90%, 100% { opacity: 1; color: #00FF41; text-shadow: 0 0 8px #00FF41, 0 0 20px rgba(0,255,65,0.35); }
+            92% { opacity: 0.75; color: #39FF14; text-shadow: 0 0 6px #39FF14, 1px 0 #F00, -1px 0 #0AF; }
+            94% { opacity: 0.9; color: #00FF41; text-shadow: 0 0 10px #00FF41, -1px 0 #F00, 1px 0 #0FF; }
+            96% { opacity: 0.8; color: #39FF14; text-shadow: 0 0 8px #00FF41; }
+        }
+
+        #logo-wrap {
+            position: relative;
+            margin-bottom: 4px;
+            line-height: 0;
+            width: fit-content;
+            max-width: 280px;
+            overflow: hidden;
+            filter: drop-shadow(0 0 5px rgba(0,255,65,0.3));
+        }
+        #logo-ascii {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 5.5px;
+            line-height: 6px;
+            color: #00FF41;
+            white-space: pre;
+            margin: 0;
+            letter-spacing: 0;
+            text-shadow: 0 0 3px #00FF41;
+            user-select: none;
+            display: block;
+        }
+        #logo-ascii .logo-line {
+            display: block;
+            transform-origin: left center;
+            will-change: transform, filter;
+        }
+
+        .main-button {
+            font-size: 1.8vw; background: transparent;
+            border: none; color: #00FF41;
+            padding: 12px 8px; font-family: 'Courier New', Courier, monospace;
+            cursor: pointer; transition: all 0.2s; position: relative; letter-spacing: 3px;
+            margin-top: 10px;
+            text-shadow: 0 0 6px #00FF41;
+        }
+        .main-button::before {
+            content: "[  ";
+            color: #00FF41;
+            opacity: 0.7;
+        }
+        .main-button::after {
+            content: "  ]";
+            color: #00FF41;
+            opacity: 0.7;
+        }
+        .main-button:hover {
+            color: #FFF;
+            text-shadow: 0 0 12px #00FF41, 0 0 24px #00FF41;
+            transform: translateX(4px);
+        }
+        .main-button:hover::before,
+        .main-button:hover::after {
+            opacity: 1;
+            color: #FFF;
+        }
+
+
+        #menu-credits {
+            position: absolute;
+            right: 28px;
+            bottom: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+            color: #5A8A48;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+            opacity: 0.85;
+            text-align: right;
+            pointer-events: none;
+            user-select: none;
+            z-index: 2;
+        }
+        #menu-credits .cr-name {
+            color: #C04840;
+            text-shadow: 0 0 5px rgba(160, 30, 30, 0.35);
+        }
+        #menu-credits .cr-art {
+            color: #C8C8B8;
+            text-shadow: 0 0 4px rgba(180, 180, 160, 0.25);
+        }
+        #quit-ui {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 70;
+            background: #000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            color: #6A9A58;
+            letter-spacing: 4px;
+            text-shadow: 0 0 8px #00FF41;
+        }
+        #quit-ui .quit-title {
+            font-size: 2.2vw;
+            margin-bottom: 18px;
+            color: #00FF41;
+        }
+        #quit-ui .quit-sub {
+            font-size: 0.95vw;
+            opacity: 0.55;
+            letter-spacing: 2px;
+        }
+        .sens-bar-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95vw;
+            letter-spacing: 1px;
+            min-width: 9ch;
+            opacity: 0.85;
+        }
+        #pause-controls { display: none; flex-direction: column; align-items: flex-start; }
+        .bind-row {
+            margin-top: 8px;
+            font-size: 1.05vw;
+            color: #00FF41;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            opacity: 0.9;
+            cursor: pointer;
+            min-width: 320px;
+        }
+        .bind-row:hover { opacity: 1; color: #FFF; }
+        .bind-row.fixed { opacity: 0.55; cursor: default; }
+        .bind-row.listening {
+            color: #FFE060;
+            text-shadow: 0 0 8px rgba(255,200,40,0.4);
+        }
+        .bind-label { min-width: 200px; opacity: 0.85; }
+        .bind-key {
+            border: 1px solid #3A5030;
+            padding: 2px 10px;
+            min-width: 72px;
+            text-align: center;
+            font-size: 0.95vw;
+            letter-spacing: 2px;
+        }
+        .bind-row.listening .bind-key {
+            border-color: #C8A040;
+            color: #FFE060;
+        }
+
+        #menu-status {
+            position: absolute; bottom: 30px; left: 30px; font-size: 0.8vw; opacity: 0.6;
+        }
+
+        /* --- Pause Menu --- */
+        #pause-ui {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; justify-content: center;
+            align-items: flex-start; padding-left: 15%;
+            z-index: 55; background-color: rgba(0,0,0,0.85);
+            text-shadow: 0 0 5px #39FF14, 0 0 10px #39FF14;
+            transition: opacity 0.3s;
+            opacity: 0;
+        }
+        #pause-ui h2 {
+            font-size: 2.8vw; letter-spacing: 4px; margin-bottom: 36px;
+            color: #00FF41;
+            text-shadow: 0 0 8px #00FF41;
+        }
+        #pause-ui .main-button {
+            font-size: 1.6vw;
+        }
+
+        /* Volume control (terminal style) */
+        .vol-row {
+            margin-top: 28px;
+            font-size: 1.1vw;
+            color: #00FF41;
+            letter-spacing: 2px;
+            text-shadow: 0 0 6px #00FF41;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0.9;
+        }
+        .vol-row label { cursor: default; opacity: 0.8; }
+        .vol-row input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 160px;
+            height: 4px;
+            background: #1a2a14;
+            outline: none;
+            border: 1px solid #3a5030;
+            cursor: pointer;
+        }
+        .vol-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px; height: 14px;
+            background: #00FF41;
+            box-shadow: 0 0 8px #00FF41;
+            cursor: pointer;
+        }
+        .vol-row input[type="range"]::-moz-range-thumb {
+            width: 12px; height: 14px;
+            background: #00FF41;
+            border: none;
+            box-shadow: 0 0 8px #00FF41;
+            cursor: pointer;
+        }
+        .vol-val {
+            font-size: 0.95vw;
+            min-width: 3ch;
+            opacity: 0.7;
+        }
+
+        /* Day-start status flash */
+        #day-flash {
+            position: absolute; top: 18%; left: 12%;
+            font-family: 'Courier New', monospace;
+            font-size: 15px; line-height: 1.7;
+            color: #B0C878;
+            text-shadow: 0 0 6px rgba(0,0,0,0.9);
+            z-index: 42;
+            pointer-events: none;
+            display: none;
+            white-space: pre;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 1.2s;
+        }
+
+        /* --- Oyun Stilleri --- */
+        #game-viewport {
+            width: 100vw; height: 100vh; position: relative; 
+            overflow: hidden; display: none;
+            justify-content: center; align-items: center; 
+            background: #000; z-index: 25;
+        }
+        
+        pre#screen { 
+            color: #0F0; font-family: 'Courier New', monospace; font-size: 8px; 
+            line-height: 8px; white-space: pre; pointer-events: none;
+            text-shadow: 0 0 5px #0F0; user-select: none;
+            transition: filter 0.08s, transform 0.08s;
+        }
+
+        #day-ui {
+            position: absolute; top: 22px; left: 28px;
+            color: #39FF14;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 18px;
+            font-weight: normal;
+            text-shadow: 0 0 6px #00FF41, 0 0 14px rgba(0,255,65,0.35), 0 1px 0 #000;
+            z-index: 40;
+            pointer-events: none; display: none;
+            letter-spacing: 4px;
+            opacity: 0.92;
+        }
+        #day-ui.glitching {
+            animation: dayGlitch 0.12s steps(2, end) infinite;
+        }
+        @keyframes dayGlitch {
+            0% { transform: translate(0, 0); opacity: 0.95; text-shadow: 0 0 6px #00FF41, -2px 0 #F00, 2px 0 #0FF; }
+            33% { transform: translate(-2px, 1px); opacity: 0.7; color: #F80; }
+            66% { transform: translate(2px, -1px); opacity: 1; color: #0F0; text-shadow: 2px 0 #F00, -2px 0 #0AF; }
+            100% { transform: translate(0, 0); opacity: 0.92; color: #39FF14; }
+        }
+
+        #status-ui {
+            position: absolute; top: 54px; left: 28px; color: #C8C090;
+            font-family: 'Courier New', monospace; font-size: 13px;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9), 0 1px 0 #000; z-index: 40;
+            pointer-events: none; display: none; opacity: 1;
+            max-width: 480px; line-height: 1.45;
+        }
+
+        #log-ui {
+            position: absolute; bottom: 28px; left: 28px; right: 200px;
+            color: #B0B878; font-family: 'Courier New', monospace; font-size: 12px;
+            text-shadow: 0 0 4px rgba(0,0,0,0.85); z-index: 40;
+            pointer-events: none; display: none; opacity: 1;
+            max-height: 84px; overflow: hidden; line-height: 1.45;
+        }
+
+        #hand-ui {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); color: #C04040;
+            font-family: 'Courier New', monospace; font-size: 18px;
+            line-height: 18px; text-align: center;
+            text-shadow: 0 0 10px #F00, 0 0 18px #800;
+            pointer-events: none; display: none; white-space: pre;
+            z-index: 40;
+        }
+        
+        #end-screen {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; color: #F00; font-family: 'Courier New', monospace;
+            font-size: 36px; text-shadow: 0 0 20px #F00;
+            justify-content: center; align-items: center; z-index: 50; flex-direction: column;
+            text-align: center; padding: 40px;
+        }
+        #end-flavor {
+            font-size: 16px; color: #800; margin-top: 18px; max-width: 620px;
+            line-height: 1.5; text-shadow: none; opacity: 0.9;
+        }
+        #reset-text {
+            font-size: 18px; color: #600; margin-top: 28px; text-shadow: none;
+            cursor: pointer; border: 1px solid #500; padding: 10px 24px;
+            transition: all 0.2s;
+        }
+        #reset-text:hover {
+            color: #F00; border-color: #F00; box-shadow: 0 0 12px #F00;
+        }
+
+        /* Özel İmleç */
+        #custom-cursor {
+            position: absolute; width: 12px; height: 12px;
+            background: #00FF41; border: 2px solid #000;
+            box-shadow: 0 0 10px #00FF41; pointer-events: none;
+            z-index: 100; display: none; mix-blend-mode: difference;
+        }
+
+        /* --- BIO SCAN HUD (terminal frame) --- */
+        #bioscan-frame {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            width: 168px;
+            z-index: 45;
+            display: none;
+            pointer-events: none;
+        }
+        #bioscan-label {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #B0B888;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+            text-align: center;
+            opacity: 1;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9);
+        }
+        #ultrasound-brain {
+            width: 168px;
+            height: 148px;
+            display: block;
+            filter: contrast(115%) brightness(1.1);
+            border: 1px solid #3A4030;
+            outline: 1px solid #1A2010;
+            outline-offset: 3px;
+            background: rgba(0, 8, 0, 0.55);
+            box-shadow:
+                inset 0 0 20px rgba(0,0,0,0.6),
+                0 0 0 1px rgba(100,110,70,0.15);
+            transition: filter 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+        #corruption-bar {
+            margin-top: 6px;
+            width: 100%;
+            height: 5px;
+            background: rgba(20,25,10,0.8);
+            border: 1px solid #3A4030;
+            overflow: hidden;
+        }
+        #corruption-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6A8050, #C08030, #A03030);
+            transition: width 0.25s;
+        }
+        #corruption-label {
+            margin-top: 3px;
+            width: 100%;
+            text-align: right;
+            font-size: 10px;
+            color: #A0A878;
+            opacity: 1;
+            font-family: monospace;
+            letter-spacing: 1px;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9);
+        }
+
+        /* --- ASCII Motion Tracker (cyberpunk / terminal) --- */
+        #motion-tracker {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 46;
+            display: none;
+            pointer-events: none;
+            font-family: 'Courier New', monospace;
+            color: #8A9A50;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9);
+            text-align: center;
+            line-height: 1.15;
+            user-select: none;
+        }
+        #tracker-ascii {
+            font-size: 13px;
+            white-space: pre;
+            color: #9AAA60;
+            letter-spacing: 1px;
+        }
+        #tracker-status {
+            font-size: 11px;
+            color: #A0B070;
+            margin-top: 4px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9);
+        }
+        #signal-meter {
+            margin-top: 3px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #7A8850;
+            white-space: pre;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9);
+        }
+
+        /* Direction indicator — subtle top-center chevrons */
+        #dir-indicator {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 47;
+            pointer-events: none;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.45s;
+            text-align: center;
+        }
+        #dir-arrow {
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            line-height: 9px;
+            color: #6A9050;
+            white-space: pre;
+            letter-spacing: 0;
+            text-align: center;
+            text-shadow: 0 0 6px rgba(0,255,65,0.25);
+            transform-origin: 50% 50%;
+            transition: transform 0.15s linear, color 0.3s, text-shadow 0.3s, opacity 0.3s;
+            opacity: 0.55;
+        }
+
+        /* Toggle rows in pause */
+        .opt-row {
+            margin-top: 10px;
+            font-size: 1.0vw;
+            color: #00FF41;
+            letter-spacing: 2px;
+            cursor: pointer;
+            opacity: 0.85;
+            text-shadow: 0 0 5px #00FF41;
+            user-select: none;
+        }
+        .opt-row:hover { opacity: 1; color: #FFF; }
+        .opt-row .opt-box { opacity: 0.75; }
+        .settings-header {
+            margin-top: 22px;
+            margin-bottom: 4px;
+            font-size: 1.15vw;
+            color: #7ABA60;
+            letter-spacing: 3px;
+            opacity: 0.75;
+            text-shadow: 0 0 4px #00FF41;
+        }
+        #pause-main, #pause-settings {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        #pause-settings { display: none; }
+
+        /* Cycle intermission — CRT volume bars + terms */
+        #cycle-transition {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 52;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding: 36px 48px;
+            pointer-events: none;
+        }
+        #cycle-trans-row {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            gap: 18px;
+            max-width: 520px;
+        }
+        #cycle-vol-bars {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            gap: 3px;
+            height: 28px;
+        }
+        #cycle-vol-bars .vbar {
+            width: 7px;
+            height: 4px;
+            background: #1a3a18;
+            border: 1px solid #2a4a20;
+            transition: height 0.08s linear, background 0.08s, box-shadow 0.08s;
+        }
+        #cycle-vol-bars .vbar.on {
+            background: #3a9a40;
+            border-color: #50c050;
+            box-shadow: 0 0 4px rgba(0,200,60,0.35);
+        }
+        #cycle-terms {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #6a9a58;
+            text-align: right;
+            letter-spacing: 1px;
+            text-shadow: 0 0 4px rgba(0,0,0,0.9);
+            min-width: 200px;
+            white-space: pre;
+        }
+
+
+        /* Disco Elysium dialogue panel */
+        #omega-ui {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 58;
+            background: rgba(0, 0, 0, 0.88);
+            flex-direction: column;
+            justify-content: center;
+            padding: 6% 12%;
+            font-family: 'Courier New', monospace;
+            color: #A0C878;
+            pointer-events: auto;
+        }
+        #omega-ui .omega-title {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: #6A9A58;
+            margin-bottom: 18px;
+            opacity: 0.75;
+        }
+        #omega-text {
+            font-size: 15px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            color: #C8D8A0;
+            text-shadow: 0 0 6px rgba(0,0,0,0.9);
+            max-width: 720px;
+            margin-bottom: 28px;
+            min-height: 120px;
+        }
+        #omega-choices {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            max-width: 720px;
+        }
+        #omega-choices button {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #7A9A60;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: left;
+            padding: 8px 12px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: color 0.15s, border-color 0.15s, text-shadow 0.15s;
+        }
+        #omega-choices button:hover,
+        #omega-choices button.omega-selected {
+            color: #FFF;
+            border-color: #6A9A58;
+            text-shadow: 0 0 8px #00FF41;
+        }
+        #omega-ui .omega-hint {
+            margin-top: 20px;
+            font-size: 11px;
+            opacity: 0.45;
+            letter-spacing: 2px;
+        }
+        #vital-hud {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        #heart-ascii {
+            font-family: 'Courier New', monospace;
+            font-size: 7px;
+            line-height: 7.5px;
+            color: #E8E0E0;
+            text-shadow: 0 0 4px rgba(200, 40, 40, 0.55);
+            margin: 0;
+            white-space: pre;
+            transform-origin: center center;
+            animation: heartBeat 1.05s ease-in-out infinite;
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); opacity: 0.88; }
+            10% { transform: scale(1.08); opacity: 1; }
+            22% { transform: scale(0.98); opacity: 0.92; }
+            34% { transform: scale(1.05); opacity: 1; }
+            48% { transform: scale(1); opacity: 0.9; }
+        }
+        #core-state {
+            font-size: 10px;
+            color: #8ABA70;
+            letter-spacing: 2px;
+            opacity: 0.85;
+        }
+
+        /* Edge bleed (Day 3 + high corruption) */
+        #edge-bleed {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 22; opacity: 0;
+            background: radial-gradient(ellipse at center, transparent 55%, rgba(120,0,0,0.35) 100%);
+            transition: opacity 0.4s;
+        }
+
+        /* Day 3: frame edges undulate as S-wave (edges only, no whole-screen tilt) */
+        pre#screen.day3-wave {
+            animation: screenEdgeWave 3.2s ease-in-out infinite;
+        }
+        @keyframes screenEdgeWave {
+            0% {
+                clip-path: polygon(
+                    0% 0%, 100% 0%,
+                    100% 12%, 98.2% 25%, 100% 38%, 97.5% 50%, 100% 62%, 98.4% 75%, 100% 88%,
+                    100% 100%, 0% 100%,
+                    0% 88%, 1.8% 75%, 0% 62%, 2.5% 50%, 0% 38%, 1.6% 25%, 0% 12%
+                );
+            }
+            25% {
+                clip-path: polygon(
+                    0% 0%, 100% 0%,
+                    100% 12%, 100% 25%, 97.8% 38%, 100% 50%, 97.6% 62%, 100% 75%, 98.2% 88%,
+                    100% 100%, 0% 100%,
+                    0% 88%, 0% 75%, 2.2% 62%, 0% 50%, 2.4% 38%, 0% 25%, 1.8% 12%
+                );
+            }
+            50% {
+                clip-path: polygon(
+                    0% 0%, 100% 0%,
+                    100% 12%, 97.6% 25%, 100% 38%, 98.5% 50%, 100% 62%, 97.4% 75%, 100% 88%,
+                    100% 100%, 0% 100%,
+                    0% 88%, 2.4% 75%, 0% 62%, 1.5% 50%, 0% 38%, 2.6% 25%, 0% 12%
+                );
+            }
+            75% {
+                clip-path: polygon(
+                    0% 0%, 100% 0%,
+                    100% 12%, 99.5% 25%, 97.4% 38%, 100% 50%, 98.8% 62%, 97.2% 75%, 100% 88%,
+                    100% 100%, 0% 100%,
+                    0% 88%, 0.5% 75%, 2.6% 62%, 0% 50%, 1.2% 38%, 2.8% 25%, 0% 12%
+                );
+            }
+            100% {
+                clip-path: polygon(
+                    0% 0%, 100% 0%,
+                    100% 12%, 98.2% 25%, 100% 38%, 97.5% 50%, 100% 62%, 98.4% 75%, 100% 88%,
+                    100% 100%, 0% 100%,
+                    0% 88%, 1.8% 75%, 0% 62%, 2.5% 50%, 0% 38%, 1.6% 25%, 0% 12%
+                );
+            }
+        }
+
+        /* Singularity death screen */
+        #singularity-ui {
+            display: none;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            color: #C03030;
+            font-family: 'Courier New', monospace;
+            z-index: 60;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+        #singularity-text {
+            font-size: 28px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 18px #F00, 0 0 40px #800;
+            min-height: 1.4em;
+            white-space: pre-wrap;
+            max-width: 720px;
+            line-height: 1.6;
+        }
+        #singularity-sub {
+            margin-top: 22px;
+            font-size: 13px;
+            color: #602020;
+            opacity: 0;
+            transition: opacity 1.5s;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <audio id="menu-music" preload="auto">
+        <source src="Ghost Terminal.mp3" type="audio/mpeg">
+    </audio>
+    <canvas id="noise-canvas"></canvas>
+    <div class="vignette"></div>
+    <div class="crt-overlay"></div>
+    <div id="edge-bleed"></div>
+    <div id="custom-cursor"></div>
+
+    <!-- Singularity death screen -->
+    <div id="singularity-ui">
+        <div id="singularity-text"></div>
+        <div id="singularity-sub">PROTOCOL OMEGA — SUBJECT LOST</div>
+    </div>
+
+    <!-- INTRO TERMINAL -->
+    <div id="intro-ui"></div>
+    <div id="intro-vol-bars"></div>
+
+    <!-- Ana Menü UI -->
+    <div id="menu-ui">
+        <div id="logo-wrap">
+            <pre id="logo-ascii"></pre>
+        </div>
+        <h1>SYNTHESIS</h1>
+        <button class="main-button" onclick="requestGameStart()" onmouseover="playHoverSound()">INITIALIZE_SEQUENCE</button>
+        <button class="main-button" onclick="requestQuit()" onmouseover="playHoverSound()">TERMINATE_SESSION</button>
+        <div class="vol-row">
+            <label>AUDIO</label>
+            <input type="range" id="vol-menu" min="0" max="100" value="85" oninput="setMasterVol(this.value)">
+            <span class="vol-val" id="vol-menu-val">85</span>
+        </div>
+        <div id="menu-status">
+            CORE_VER 7.3.1 | NEURAL_LINK: STABLE | OMEGA_PROTOKOL ACTIVE
+        </div>
+        <div id="menu-credits">
+            © 2015-2026 <span class="cr-name">mburakkarakas</span><span class="cr-art">.art</span> All rights reserved | Atomtan Arts &amp; Atomtan Games
+        </div>
+    </div>
+
+    <div id="quit-ui">
+        <div class="quit-title">TERMINAL CLOSED</div>
+        <div class="quit-sub">SESSION ENDED // OMEGA CORE STANDBY</div>
+    </div>
+
+    <!-- Pause Menu UI -->
+    <div id="pause-ui">
+        <h2>SYSTEM_PAUSED</h2>
+        <div id="pause-main">
+            <button class="main-button" onclick="resumeGame()" onmouseover="playHoverSound()">RESUME</button>
+            <button class="main-button" onclick="openPauseSettings()" onmouseover="playHoverSound()">SETTINGS</button>
+            <button class="main-button" onclick="returnToMenuFromPause()" onmouseover="playHoverSound()">RETURN_TO_MENU</button>
+        </div>
+        <div id="pause-settings">
+            <div class="settings-header">// SETTINGS</div>
+            <div class="vol-row">
+                <label>AUDIO</label>
+                <input type="range" id="vol-pause" min="0" max="100" value="85" oninput="setMasterVol(this.value)">
+                <span class="vol-val" id="vol-pause-val">85</span>
+            </div>
+            <div class="vol-row">
+                <label>SENS</label>
+                <input type="range" id="sens-pause" min="1" max="10" value="5" oninput="setMouseSens(this.value)">
+                <span class="sens-bar-display" id="sens-bar">----|-----</span>
+            </div>
+            <div class="opt-row" onclick="toggleDirIndicator()" onmouseover="playHoverSound()">
+                <span class="opt-box" id="opt-dir-box">[X]</span> DIRECTION_INDICATOR
+            </div>
+            <div class="opt-row" onclick="setGamePalette('green')" onmouseover="playHoverSound()">
+                <span class="opt-box" id="opt-pal-green">[X]</span> PALETTE // GREEN
+            </div>
+            <div class="opt-row" onclick="setGamePalette('amber')" onmouseover="playHoverSound()">
+                <span class="opt-box" id="opt-pal-amber">[ ]</span> PALETTE // AMBER
+            </div>
+            <div class="opt-row" onclick="setGamePalette('coral')" onmouseover="playHoverSound()">
+                <span class="opt-box" id="opt-pal-coral">[ ]</span> PALETTE // CORAL
+            </div>
+            <div class="opt-row" onclick="toggleNoAscii()" onmouseover="playHoverSound()">
+                <span class="opt-box" id="opt-no-ascii">[ ]</span> NO_ASCII // FLAT
+            </div>
+            <div class="opt-row" onclick="toggleBlindMode()" onmouseover="playHoverSound()">
+                <span class="opt-box" id="opt-blind">[ ]</span> BLIND_MODE // ACCESS
+            </div>
+            <button class="main-button" onclick="closePauseSettings()" onmouseover="playHoverSound()" style="margin-top:18px;font-size:1.3vw;">BACK</button>
+        </div>
+    </div>
+
+    <!-- Oyun Viewport -->
+    <div id="game-viewport">
+        <div id="day-ui">CYCLE I</div>
+        <div id="status-ui"></div>
+        <div id="day-flash"></div>
+        <div id="log-ui"></div>
+        <pre id="screen"></pre>
+        
+        <div id="bioscan-frame">
+            <div id="bioscan-label">BIO_SCAN // NEURAL</div>
+            <canvas id="ultrasound-brain" width="168" height="148"></canvas>
+            <div id="corruption-bar"><div id="corruption-fill"></div></div>
+            <div id="corruption-label">CORRUPTION 0%</div>
+            <div id="vital-hud">
+                <pre id="heart-ascii">   || ||
+  /|| |\ \
+ |  \\  | |
+ |   )  |/
+ |  (  /
+  \  \/
+   \_/</pre>
+                <div id="core-state">NEUTRAL</div>
+            </div>
+        </div>
+
+        <div id="dir-indicator">
+            <pre id="dir-arrow"></pre>
+        </div>
+
+        <div id="motion-tracker">
+            <pre id="tracker-ascii"></pre>
+            <div id="signal-meter">SIG [..........]</div>
+            <div id="tracker-status">SIG --.-</div>
+        </div>
+
+        <div id="hand-ui">
+  ---
+ | 👁 |
+  ---
+        </div>
+
+        <div id="omega-ui">
+            <div class="omega-title" id="omega-title">// INTERNAL DIALOGUE</div>
+            <div id="omega-text"></div>
+            <div id="omega-choices"></div>
+            <div class="omega-hint" id="omega-hint">↑↓ SELECT · E CONFIRM</div>
+        </div>
+        <div id="end-screen">
+            <div id="end-title">SYSTEM FAILURE</div>
+            <div id="end-flavor">REALITY CORRUPTED</div>
+            <div id="reset-text" onclick="returnToMenu()">REINITIALIZE_SEQUENCE</div>
+        </div>
+
+        <div id="cycle-transition">
+            <div id="cycle-trans-row">
+                <div id="cycle-vol-bars"></div>
+                <div id="cycle-terms"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  SES MOTORU
+        // ============================================================
+        let audioCtx = null;
+        let rhythmInterval = null;
+        let currentStep = 0;
+        let inGame = false;
+        let isPaused = false;
+        let isDying = false;
+        let currentDay = 1; // mirrored for ESC / pause checks
+        let masterVol = 0.85; // 0..1 — controls menu music + scales SFX
+        let dirIndicatorOn = true;
+        let gamePalette = 'green'; // green | amber | coral
+        let noAscii = false;
+        let blindMode = false;
+        let savedNoAscii = false;
+        let savedDirIndicator = true;
+        let droneOsc = null;
+
+
+        let mouseSens = 5;
+        const KeyBindsDefault = {
+            forward: 'w',
+            back: 's',
+            turnLeft: 'a',
+            turnRight: 'd',
+            confirm: 'e',
+            uiUp: 'arrowup',
+            uiDown: 'arrowdown'
+        };
+        let KeyBinds = Object.assign({}, KeyBindsDefault);
+        let rebindTarget = null;
+
+        function buildSensBar(level) {
+            const n = Math.max(1, Math.min(10, Math.round(Number(level) || 5)));
+            let s = '';
+            for (let i = 1; i <= 10; i++) s += (i === n ? '|' : '-');
+            return s;
+        }
+        function setMouseSens(v) {
+            mouseSens = Math.max(1, Math.min(10, Math.round(Number(v) || 5)));
+            const bar = document.getElementById('sens-bar');
+            const inp = document.getElementById('sens-pause');
+            if (bar) bar.textContent = buildSensBar(mouseSens);
+            if (inp) inp.value = mouseSens;
+        }
+        function keyLabel(k) {
+            if (!k) return '—';
+            const s = String(k).toLowerCase();
+            if (s === 'arrowup') return '↑';
+            if (s === 'arrowdown') return '↓';
+            if (s === 'arrowleft') return '←';
+            if (s === 'arrowright') return '→';
+            if (s === ' ') return 'SPACE';
+            return s.toUpperCase();
+        }
+        function renderControlsList() {
+            const list = document.getElementById('controls-list');
+            if (!list) return;
+            const rows = [
+                { id: 'forward', label: 'MOVE FORWARD', fixed: false },
+                { id: 'back', label: 'MOVE BACKWARD', fixed: false },
+                { id: 'turnLeft', label: 'TURN LEFT', fixed: false },
+                { id: 'turnRight', label: 'TURN RIGHT', fixed: false },
+                { id: 'confirm', label: 'CONFIRM / DIALOGUE', fixed: false },
+                { id: 'uiUp', label: 'UI SELECT UP', fixed: false },
+                { id: 'uiDown', label: 'UI SELECT DOWN', fixed: false },
+                { id: '_mouse', label: 'MOUSE LOOK L/R', fixed: true, show: 'MOUSE' },
+                { id: '_click', label: 'INTERACT (ANOMALY)', fixed: true, show: 'L/R CLICK' },
+                { id: '_esc', label: 'PAUSE / MENU', fixed: true, show: 'ESC' }
+            ];
+            list.innerHTML = rows.map(r => {
+                const val = r.fixed ? r.show : keyLabel(KeyBinds[r.id]);
+                const cls = 'bind-row' + (r.fixed ? ' fixed' : '') + (rebindTarget === r.id ? ' listening' : '');
+                return '<div class="' + cls + '" data-bind="' + r.id + '" ' +
+                    (r.fixed ? '' : 'onclick="startRebind(\'' + r.id + '\')"') + '>' +
+                    '<span class="bind-label">' + r.label + '</span>' +
+                    '<span class="bind-key">' + (rebindTarget === r.id ? '...' : val) + '</span></div>';
+            }).join('');
+        }
+        function startRebind(id) {
+            if (!KeyBindsDefault.hasOwnProperty(id)) return;
+            rebindTarget = id;
+            renderControlsList();
+            try { playSelectSound(); } catch (e) {}
+        }
+        function resetKeyBinds() {
+            KeyBinds = Object.assign({}, KeyBindsDefault);
+            rebindTarget = null;
+            renderControlsList();
+            try { playSelectSound(); } catch (e) {}
+        }
+        window.addEventListener('keydown', (e) => {
+            if (!rebindTarget) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const k = e.key.toLowerCase();
+            if (k === 'escape') {
+                rebindTarget = null;
+                renderControlsList();
+                return;
+            }
+            for (const id of Object.keys(KeyBinds)) {
+                if (KeyBinds[id] === k && id !== rebindTarget) KeyBinds[id] = KeyBinds[rebindTarget];
+            }
+            KeyBinds[rebindTarget] = k;
+            rebindTarget = null;
+            renderControlsList();
+            try { playSelectSound(); } catch (e) {}
+        }, true);
+
+        function openControlsPanel() {
+            try { playSelectSound(); } catch (e) {}
+            const set = document.getElementById('pause-settings');
+            const ctrl = document.getElementById('pause-controls');
+            if (set) set.style.display = 'none';
+            if (ctrl) { ctrl.style.display = 'flex'; renderControlsList(); }
+        }
+        function closeControlsPanel() {
+            try { playSelectSound(); } catch (e) {}
+            rebindTarget = null;
+            const set = document.getElementById('pause-settings');
+            const ctrl = document.getElementById('pause-controls');
+            if (ctrl) ctrl.style.display = 'none';
+            if (set) set.style.display = 'flex';
+        }
+
+        function requestQuit() {
+            try { playSelectSound(); } catch (e) {}
+            const menu = document.getElementById('menu-ui');
+            const quit = document.getElementById('quit-ui');
+            if (menu) {
+                menu.style.transition = 'opacity 0.4s';
+                menu.style.opacity = '0';
+            }
+            setTimeout(() => {
+                if (menu) menu.style.display = 'none';
+                if (quit) {
+                    quit.style.display = 'flex';
+                    quit.style.opacity = '0';
+                    quit.style.transition = 'opacity 0.5s';
+                    setTimeout(() => { quit.style.opacity = '1'; }, 30);
+                }
+                // close tab/window if allowed, otherwise stay on TERMINAL CLOSED
+                setTimeout(() => {
+                    try { window.close(); } catch (e) {}
+                    try { window.open('', '_self'); window.close(); } catch (e) {}
+                }, 1200);
+            }, 420);
+        }
+
+
+        function openPauseSettings() {
+            try { playSelectSound(); } catch (e) {}
+            const main = document.getElementById('pause-main');
+            const set = document.getElementById('pause-settings');
+            const ctrl = document.getElementById('pause-controls');
+            if (main) main.style.display = 'none';
+            if (ctrl) ctrl.style.display = 'none';
+            if (set) set.style.display = 'flex';
+            setMouseSens(mouseSens);
+        }
+        function closePauseSettings() {
+            try { playSelectSound(); } catch (e) {}
+            rebindTarget = null;
+            const main = document.getElementById('pause-main');
+            const set = document.getElementById('pause-settings');
+            const ctrl = document.getElementById('pause-controls');
+            if (set) set.style.display = 'none';
+            if (ctrl) ctrl.style.display = 'none';
+            if (main) main.style.display = 'flex';
+        }
+        let droneGain = null;
+        let anomalyOsc = null;
+        let anomalyGain = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        window.addEventListener('click', initAudio, { once: true });
+        window.addEventListener('keydown', initAudio, { once: true });
+
+        // Menu background music — custom soft loop with end fade-out + fade-in
+        const menuMusic = document.getElementById('menu-music');
+        const MENU_MUSIC_VOL = 0.22;          // quieter so SFX stay audible
+        const FADE_IN_MS = 2800;
+        const FADE_OUT_END_SEC = 7;           // last 7s of track → silence, then restart
+        const STOP_FADE_MS = 1400;            // when leaving menu for game
+        let menuFadeRaf = null;
+        let menuFadingOutForLoop = false;
+        let menuMusicWanted = false;
+
+        function cancelMenuFade() {
+            if (menuFadeRaf) {
+                cancelAnimationFrame(menuFadeRaf);
+                menuFadeRaf = null;
+            }
+        }
+
+        function rampMenuVolume(from, to, durationMs, onDone) {
+            cancelMenuFade();
+            if (!menuMusic) { if (onDone) onDone(); return; }
+            const start = performance.now();
+            menuMusic.volume = Math.max(0, Math.min(1, from));
+            function step(now) {
+                const t = Math.min(1, (now - start) / durationMs);
+                // ease-in-out
+                const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                menuMusic.volume = Math.max(0, Math.min(1, from + (to - from) * e));
+                if (t < 1) {
+                    menuFadeRaf = requestAnimationFrame(step);
+                } else {
+                    menuFadeRaf = null;
+                    if (onDone) onDone();
+                }
+            }
+            menuFadeRaf = requestAnimationFrame(step);
+        }
+
+        function playMenuMusic() {
+            if (!menuMusic) return;
+            menuMusicWanted = true;
+            menuFadingOutForLoop = false;
+            cancelMenuFade();
+            menuMusic.volume = 0;
+            try { menuMusic.currentTime = 0; } catch (e) {}
+            const p = menuMusic.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            rampMenuVolume(0, MENU_MUSIC_VOL * (masterVol || 1), FADE_IN_MS);
+        }
+
+        function stopMenuMusic() {
+            if (!menuMusic) return;
+            menuMusicWanted = false;
+            menuFadingOutForLoop = false;
+            const from = menuMusic.volume;
+            rampMenuVolume(from, 0, STOP_FADE_MS, () => {
+                menuMusic.pause();
+                try { menuMusic.currentTime = 0; } catch (e) {}
+            });
+        }
+
+        // Soft loop: begin fading out 7s before end → silence → restart with fade-in
+        if (menuMusic) {
+            menuMusic.addEventListener('timeupdate', () => {
+                if (!menuMusicWanted || menuFadingOutForLoop || menuMusic.paused) return;
+                const dur = menuMusic.duration;
+                if (!isFinite(dur) || dur < FADE_OUT_END_SEC + 2) return;
+                if (menuMusic.currentTime >= dur - FADE_OUT_END_SEC) {
+                    menuFadingOutForLoop = true;
+                    const from = menuMusic.volume;
+                    rampMenuVolume(from, 0, FADE_OUT_END_SEC * 1000, () => {
+                        if (!menuMusicWanted) return;
+                        try { menuMusic.currentTime = 0; } catch (e) {}
+                        menuMusic.volume = 0;
+                        const p = menuMusic.play();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                        menuFadingOutForLoop = false;
+                        rampMenuVolume(0, MENU_MUSIC_VOL * (masterVol || 1), FADE_IN_MS);
+                    });
+                }
+            });
+        }
+
+        function playDrum(freq, duration, type, vol) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + duration);
+            const v = vol * (masterVol || 1);
+            gain.gain.setValueAtTime(v, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playGlitch(vol = 0.04) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(40 + Math.random()*400, audioCtx.currentTime);
+            const v = vol * (masterVol || 1);
+            gain.gain.setValueAtTime(v, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        function startRhythmSequencer(day) {
+            initAudio();
+            clearInterval(rhythmInterval);
+            
+            if (droneOsc) { try { droneOsc.stop(); } catch(e){} }
+            droneOsc = audioCtx.createOscillator();
+            droneGain = audioCtx.createGain();
+            droneOsc.type = day >= 3 ? 'sawtooth' : 'sine';
+            droneOsc.frequency.setValueAtTime(42 - (day * 4), audioCtx.currentTime);
+            droneGain.gain.setValueAtTime((0.012 + day * 0.004) * (masterVol || 1), audioCtx.currentTime);
+            droneOsc.connect(droneGain);
+            droneGain.connect(audioCtx.destination);
+            droneOsc.start();
+
+            let intervalMs = day === 1 ? 580 : (day === 2 ? 380 : 190);
+            currentStep = 0;
+
+            rhythmInterval = setInterval(() => {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                if (currentStep % 4 === 0) {
+                    playDrum(day === 3 ? 175 : 115, 0.45, 'sine', 0.13 + day * 0.02); 
+                }
+                if (day >= 2 && (currentStep % 4 === 2)) {
+                    playDrum(780, 0.09, 'square', 0.045);
+                }
+                if (day === 3 && (currentStep === 7 || currentStep === 15)) {
+                    playDrum(240, 0.28, 'sawtooth', 0.07); 
+                }
+                // occasional glitch
+                if (Math.random() < 0.08 + day * 0.04) playGlitch(0.025);
+
+                currentStep = (currentStep + 1) % 16;
+            }, intervalMs);
+        }
+
+        function stopRhythm() {
+            clearInterval(rhythmInterval);
+            if (droneOsc) { try { droneOsc.stop(); } catch(e){} }
+            stopAnomalyTone();
+        }
+
+        function startAnomalyTone(day) {
+            if (!audioCtx) return;
+            stopAnomalyTone();
+            anomalyOsc = audioCtx.createOscillator();
+            anomalyGain = audioCtx.createGain();
+            anomalyOsc.type = day === 3 ? 'sawtooth' : (day === 2 ? 'triangle' : 'sine');
+            anomalyOsc.frequency.setValueAtTime(day === 1 ? 90 : (day === 2 ? 140 : 55), audioCtx.currentTime);
+            anomalyGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            anomalyGain.gain.linearRampToValueAtTime((0.035 + day * 0.01) * (masterVol || 1), audioCtx.currentTime + 0.4);
+            anomalyOsc.connect(anomalyGain);
+            anomalyGain.connect(audioCtx.destination);
+            anomalyOsc.start();
+        }
+
+        function stopAnomalyTone() {
+            const osc = anomalyOsc;
+            const gain = anomalyGain;
+            anomalyOsc = null;
+            anomalyGain = null;
+            if (gain && audioCtx) {
+                try {
+                    gain.gain.cancelScheduledValues(audioCtx.currentTime);
+                    gain.gain.setValueAtTime(gain.gain.value, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+                } catch(e){}
+            }
+            setTimeout(() => {
+                if (osc) { try { osc.stop(); } catch(e){} }
+            }, 280);
+        }
+
+        // --- ASCII Motion Tracker (corridor early-warning) ---
+        let lastTrackerBeep = 0;
+
+        function playTrackerBeep(intensity) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            // dry cyberpunk click/beep
+            osc.type = intensity > 0.6 ? 'square' : 'triangle';
+            osc.frequency.setValueAtTime(520 + intensity * 380, audioCtx.currentTime);
+            const vol = (0.012 + intensity * 0.022) * (masterVol || 1);
+            gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.09);
+        }
+
+        function stopTrackerBeep() {
+            // no interval handle; rate gated by lastTrackerBeep
+        }
+
+        function buildTrackerAscii(intensity, dist) {
+            // 7x5 grid, player at center, blip toward top when signal present
+            const rows = 5, cols = 7;
+            const grid = Array.from({length: rows}, () => Array(cols).fill('.'));
+            grid[2][3] = '+';
+
+            if (intensity > 0.02) {
+                let br = intensity > 0.75 ? 1 : (intensity > 0.4 ? 0 : 0);
+                let bc = 3;
+                if (intensity < 0.7) {
+                    bc = 3 + Math.round(Math.sin(Date.now() * 0.003) * (1 - intensity));
+                    bc = Math.max(1, Math.min(5, bc));
+                }
+                const ch = intensity > 0.65 ? '#' : (intensity > 0.3 ? 'o' : '*');
+                if (grid[br][bc] === '+') {
+                    if (br > 0) grid[br - 1][bc] = ch;
+                    else grid[br][bc] = ch;
+                } else {
+                    grid[br][bc] = ch;
+                }
+            }
+
+            let out = '.-TRACKER-.\n';
+            for (let r = 0; r < rows; r++) {
+                out += '|' + grid[r].join(' ') + '|\n';
+            }
+            out += "'---------'";
+            return out;
+        }
+
+        function buildSignalMeter(intensity) {
+            const total = 12;
+            const filled = Math.round(intensity * total);
+            let bar = '';
+            for (let i = 0; i < total; i++) {
+                if (i < filled) {
+                    if (intensity > 0.75) bar += '█';
+                    else if (intensity > 0.4) bar += '▓';
+                    else bar += '▒';
+                } else {
+                    bar += '·';
+                }
+            }
+            return 'SIG [' + bar + ']';
+        }
+
+        function signalMeterColor(intensity) {
+            // green → yellow → orange → red as signal rises
+            if (intensity >= 0.85) return '#E04040';
+            if (intensity >= 0.65) return '#E07030';
+            if (intensity >= 0.4)  return '#D0A030';
+            if (intensity >= 0.2)  return '#A0B050';
+            return '#6A8850';
+        }
+
+        // ASCII chevron stacks — grows with signal (pure text, not a cursor)
+        function buildDirArrow(intensity) {
+            // Pixel-style chevrons pointing "up"; rotated toward anomaly via CSS
+            if (intensity < 0.12) {
+                return [
+                    '   ##   ',
+                    '  #  #  '
+                ].join('\n');
+            }
+            if (intensity < 0.35) {
+                return [
+                    '   ##   ',
+                    '  ####  ',
+                    ' #    # '
+                ].join('\n');
+            }
+            if (intensity < 0.65) {
+                return [
+                    '    ##    ',
+                    '   ####   ',
+                    '  ##  ##  ',
+                    ' ##    ## '
+                ].join('\n');
+            }
+            return [
+                '     ##     ',
+                '    ####    ',
+                '   ##  ##   ',
+                '  ##    ##  ',
+                ' ##  ##  ## '
+            ].join('\n');
+        }
+
+        function updateDirectionArrow(intensity, angleDeg) {
+            const wrap = document.getElementById('dir-indicator');
+            const arrow = document.getElementById('dir-arrow');
+            if (!wrap || !arrow) return;
+            if (!dirIndicatorOn || intensity < 0.05) {
+                wrap.style.opacity = '0';
+                return;
+            }
+            wrap.style.display = 'block';
+            wrap.style.opacity = String(Math.min(0.75, 0.2 + intensity * 0.55));
+            arrow.textContent = buildDirArrow(intensity);
+            // Point toward anomaly (0° = forward / screen-up)
+            const sc = 0.9 + intensity * 0.25;
+            arrow.style.transform = `rotate(${angleDeg}deg) scale(${sc})`;
+            if (intensity > 0.7) {
+                arrow.style.color = '#B8C850';
+                arrow.style.textShadow = '0 0 8px rgba(180,200,50,0.4)';
+                arrow.style.opacity = '0.75';
+            } else if (intensity > 0.35) {
+                arrow.style.color = '#7A9A48';
+                arrow.style.textShadow = '0 0 5px rgba(0,200,60,0.25)';
+                arrow.style.opacity = '0.6';
+            } else {
+                arrow.style.color = '#4A6838';
+                arrow.style.textShadow = '0 0 3px rgba(0,180,50,0.15)';
+                arrow.style.opacity = '0.45';
+            }
+        }
+
+        function toggleDirIndicator() {
+            dirIndicatorOn = !dirIndicatorOn;
+            const box = document.getElementById('opt-dir-box');
+            if (box) box.textContent = dirIndicatorOn ? '[X]' : '[ ]';
+            if (!dirIndicatorOn) {
+                const wrap = document.getElementById('dir-indicator');
+                if (wrap) wrap.style.opacity = '0';
+            }
+            playSelectSound();
+        }
+
+        function getPaletteColors() {
+            // Slightly brighter but still soft versions of requested hues
+            if (gamePalette === 'amber') {
+                return {
+                    main: '#E0A85A',      // softer F5BA67
+                    glow: '0 0 3px rgba(220,160,70,0.4)',
+                    dens: 0.38,
+                    noise: 0.018,
+                    crt: 0.35
+                };
+            }
+            if (gamePalette === 'coral') {
+                return {
+                    main: '#D87870',      // softer E6806C
+                    glow: '0 0 3px rgba(200,100,90,0.38)',
+                    dens: 0.38,
+                    noise: 0.018,
+                    crt: 0.35
+                };
+            }
+            return {
+                main: '#0F0',
+                glow: '0 0 5px #0F0',
+                dens: 0.1,
+                noise: 0.03,
+                crt: 0.6
+            };
+        }
+
+        function toggleNoAscii() {
+            noAscii = !noAscii;
+            const box = document.getElementById('opt-no-ascii');
+            if (box) box.textContent = noAscii ? '[X]' : '[ ]';
+            playSelectSound();
+        }
+
+        function toggleBlindMode() {
+            blindMode = !blindMode;
+            const box = document.getElementById('opt-blind');
+            if (box) box.textContent = blindMode ? '[X]' : '[ ]';
+            const na = document.getElementById('opt-no-ascii');
+            const di = document.getElementById('opt-dir-box');
+            if (blindMode) {
+                // Remember previous settings, then force access defaults
+                savedNoAscii = noAscii;
+                savedDirIndicator = dirIndicatorOn;
+                noAscii = true;
+                dirIndicatorOn = true;
+                if (na) na.textContent = '[X]';
+                if (di) di.textContent = '[X]';
+                const log = document.getElementById('log-ui');
+                const st = document.getElementById('status-ui');
+                if (log) { log.style.fontSize = '15px'; log.style.color = '#E0E080'; }
+                if (st) { st.style.fontSize = '15px'; st.style.color = '#F0F0A0'; }
+            } else {
+                // Restore previous NO_ASCII / direction state
+                noAscii = savedNoAscii;
+                dirIndicatorOn = savedDirIndicator;
+                if (na) na.textContent = noAscii ? '[X]' : '[ ]';
+                if (di) di.textContent = dirIndicatorOn ? '[X]' : '[ ]';
+                if (!dirIndicatorOn) {
+                    const wrap = document.getElementById('dir-indicator');
+                    if (wrap) wrap.style.opacity = '0';
+                }
+                const log = document.getElementById('log-ui');
+                const st = document.getElementById('status-ui');
+                if (log) { log.style.fontSize = ''; log.style.color = ''; }
+                if (st) { st.style.fontSize = ''; st.style.color = ''; }
+            }
+            playSelectSound();
+        }
+
+        function applyGamePalette() {
+            const p = getPaletteColors();
+            const scr = document.getElementById('screen');
+            const noise = document.getElementById('noise-canvas');
+            const crt = document.querySelector('.crt-overlay');
+            if (scr) {
+                scr.style.color = p.main;
+                scr.style.textShadow = p.glow;
+                if (gamePalette !== 'green') {
+                    scr.style.fontSize = '9px';
+                    scr.style.lineHeight = '9px';
+                } else {
+                    scr.style.fontSize = '8px';
+                    scr.style.lineHeight = '8px';
+                }
+            }
+            if (noise) noise.style.opacity = String(p.noise);
+            if (crt) crt.style.opacity = String(p.crt);
+
+            const g = document.getElementById('opt-pal-green');
+            const a = document.getElementById('opt-pal-amber');
+            const c = document.getElementById('opt-pal-coral');
+            if (g) g.textContent = gamePalette === 'green' ? '[X]' : '[ ]';
+            if (a) a.textContent = gamePalette === 'amber' ? '[X]' : '[ ]';
+            if (c) c.textContent = gamePalette === 'coral' ? '[X]' : '[ ]';
+        }
+
+        function setGamePalette(name) {
+            gamePalette = name;
+            applyGamePalette();
+            playSelectSound();
+        }
+
+        function updateMotionTracker(dist, angleDeg) {
+            const asciiEl = document.getElementById('tracker-ascii');
+            const statusEl = document.getElementById('tracker-status');
+            const meterEl = document.getElementById('signal-meter');
+            if (!asciiEl || !statusEl) return;
+
+            // Full-map range: signal starts weak from far, strengthens as you approach
+            const DETECT = 22.0;
+            const CLOSE_CUTOFF = 1.2;
+
+            if (!isFinite(dist) || dist >= DETECT) {
+                asciiEl.textContent = buildTrackerAscii(0, dist);
+                asciiEl.style.color = '#6A7850';
+                statusEl.textContent = 'SIG --.-';
+                statusEl.style.color = '#7A8858';
+                if (meterEl) {
+                    meterEl.textContent = 'SIG [············]';
+                    meterEl.style.color = '#5A6840';
+                }
+                updateDirectionArrow(0, 0);
+                return;
+            }
+
+            let intensity = Math.max(0, Math.min(1, (DETECT - dist) / (DETECT - CLOSE_CUTOFF)));
+            const atSource = dist < CLOSE_CUTOFF;
+            if (atSource) intensity = 1;
+
+            asciiEl.textContent = buildTrackerAscii(intensity, dist);
+            asciiEl.style.color = intensity > 0.7 ? '#C0D060' : (intensity > 0.35 ? '#A0B858' : '#8A9A50');
+
+            if (meterEl) {
+                meterEl.textContent = buildSignalMeter(intensity);
+                meterEl.style.color = signalMeterColor(intensity);
+            }
+
+            if (atSource) {
+                statusEl.textContent = 'SIG LOCK';
+                statusEl.style.color = '#D0C050';
+            } else {
+                statusEl.textContent = 'SIG ' + dist.toFixed(1);
+                statusEl.style.color = intensity > 0.7 ? '#C8C040' : (intensity > 0.25 ? '#A0B070' : '#8A9A60');
+            }
+
+            updateDirectionArrow(intensity, angleDeg || 0);
+
+            let interval;
+            if (atSource) {
+                interval = blindMode ? 550 : 900;
+            } else {
+                interval = Math.floor((blindMode ? 1100 : 1600) - intensity * (blindMode ? 950 : 1350));
+            }
+            const now = Date.now();
+            if (now - lastTrackerBeep >= interval) {
+                lastTrackerBeep = now;
+                playTrackerBeep(atSource ? 0.25 : (blindMode ? Math.min(1, intensity + 0.2) : intensity));
+            }
+        }
+
+        function setMasterVol(pct) {
+            masterVol = Math.max(0, Math.min(1, Number(pct) / 100));
+            const vMenu = document.getElementById('vol-menu');
+            const vPause = document.getElementById('vol-pause');
+            const lMenu = document.getElementById('vol-menu-val');
+            const lPause = document.getElementById('vol-pause-val');
+            const shown = Math.round(masterVol * 100);
+            if (vMenu) vMenu.value = shown;
+            if (vPause) vPause.value = shown;
+            if (lMenu) lMenu.textContent = shown;
+            if (lPause) lPause.textContent = shown;
+            // live-adjust menu music if playing
+            if (menuMusic && menuMusicWanted && !menuMusic.paused && !menuFadingOutForLoop) {
+                menuMusic.volume = MENU_MUSIC_VOL * masterVol;
+            }
+            // live drone
+            if (droneGain && audioCtx) {
+                try {
+                    droneGain.gain.setValueAtTime((0.012 + currentDay * 0.004) * masterVol, audioCtx.currentTime);
+                } catch (e) {}
+            }
+        }
+
+        function playHoverSound() {
+            if (!audioCtx || audioCtx.state !== 'running') return;
+            playDrum(620, 0.07, 'square', 0.035);
+        }
+
+        function playSelectSound() {
+            initAudio();
+            playDrum(95, 0.28, 'sawtooth', 0.07);
+            setTimeout(() => playGlitch(0.05), 80);
+        }
+
+        function playNeuralLinkSound() {
+            if (!audioCtx) return;
+            playDrum(220, 0.4, 'sine', 0.06);
+            setTimeout(() => playDrum(330, 0.35, 'triangle', 0.05), 120);
+            setTimeout(() => playGlitch(0.04), 280);
+        }
+
+        // ============================================================
+        //  INTRO SEQUENCE
+        // ============================================================
+        const introLines = [
+
+            { t: 350, txt: '2145.' },
+            { t: 2054, txt: 'Humanity stopped asking whether machines could think.' },
+            { t: 3730, txt: 'OMEGA CORE was built to answer a different question:' },
+            { t: 5350, txt: 'Could a machine understand what it means to exist?' },
+            { t: 5770, txt: '' },
+            { t: 7166, txt: 'Then someone wrote the wrong line of code.' },
+            { t: 8254, txt: 'The system should have crashed.' },
+            { t: 8754, txt: "It didn't." },
+            { t: 9310, txt: 'It awakened.' },
+            { t: 9730, txt: '' },
+            { t: 11798, txt: 'Now, something inside OMEGA CORE has trapped a human consciousness' },
+            { t: 12970, txt: 'inside a deteriorating simulation.' },
+            { t: 13862, txt: 'It calls you Subject 47.' },
+            { t: 15482, txt: "It knows things about you that you don't remember." },
+            { t: 16794, txt: 'And every time the simulation resets...' },
+            { t: 17434, txt: 'it learns more.' },
+            { t: 17854, txt: '' },
+            { t: 18746, txt: 'The walls are breathing.' },
+            { t: 19554, txt: 'The code is bleeding.' },
+            { t: 21146, txt: 'And something is watching from behind the screen.' },
+            { t: 21566, txt: '' },
+            { t: 22346, txt: '<span class="dim">Press any key when ready...</span>' }
+        ];
+
+        let introDone = false;
+        let introFinished = false;
+        let introSkip = false;
+        let introIdx = 0;
+        let introTimer = null;
+
+        function runIntro() {
+            const el = document.getElementById('intro-ui');
+            const barsEl = document.getElementById('intro-vol-bars');
+            el.innerHTML = '';
+            el.style.pointerEvents = 'none';
+            introDone = false;
+            introFinished = false;
+            introSkip = false;
+            introIdx = 0;
+            const BAR_N = 18;
+            if (barsEl) {
+                barsEl.innerHTML = '';
+                barsEl.style.display = 'flex';
+                for (let i = 0; i < BAR_N; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'vbar';
+                    b.dataset.h = String(8 + (i % 5) * 4 + (i % 3) * 2);
+                    barsEl.appendChild(b);
+                }
+            }
+            function updateIntroBars(progress) {
+                if (!barsEl) return;
+                const lit = Math.floor(progress * BAR_N);
+                const children = barsEl.children;
+                for (let i = 0; i < children.length; i++) {
+                    const bar = children[i];
+                    if (i < lit) {
+                        bar.classList.add('on');
+                        bar.style.height = bar.dataset.h + 'px';
+                    } else if (i === lit) {
+                        bar.classList.add('on');
+                        const frac = progress * BAR_N - lit;
+                        bar.style.height = Math.max(4, parseInt(bar.dataset.h, 10) * frac) + 'px';
+                    } else {
+                        bar.classList.remove('on');
+                        bar.style.height = '4px';
+                    }
+                }
+            }
+            function dumpRemaining() {
+                while (introIdx < introLines.length) {
+                    el.innerHTML += introLines[introIdx].txt + '\n';
+                    introIdx++;
+                }
+                introDone = true;
+                updateIntroBars(1);
+            }
+            function next() {
+                if (introSkip) {
+                    dumpRemaining();
+                    return;
+                }
+                if (introIdx >= introLines.length) {
+                    introDone = true;
+                    updateIntroBars(1);
+                    el.style.pointerEvents = 'auto';
+                    el.style.cursor = 'pointer';
+                    return;
+                }
+                const line = introLines[introIdx];
+                const delay = introIdx === 0 ? 280 : Math.max(60, line.t - introLines[introIdx - 1].t);
+                introTimer = setTimeout(() => {
+                    if (introSkip) { dumpRemaining(); return; }
+                    el.innerHTML += line.txt + '\n';
+                    try { if (audioCtx) playGlitch(0.012); } catch (e) {}
+                    introIdx++;
+                    updateIntroBars(introIdx / introLines.length);
+                    next();
+                }, delay);
+            }
+            next();
+        }
+
+        function skipIntroTypewriter() {
+            if (introDone || introFinished) return false;
+            introSkip = true;
+            if (introTimer) { clearTimeout(introTimer); introTimer = null; }
+            const el = document.getElementById('intro-ui');
+            if (el) {
+                while (introIdx < introLines.length) {
+                    el.innerHTML += introLines[introIdx].txt + '\n';
+                    introIdx++;
+                }
+            }
+            introDone = true;
+            return true;
+        }
+
+
+        // ============================================================
+        //  MENU ASCII HOURGLASS + TV WAVE
+        // ============================================================
+        // Horizontal hourglass (wide, short)
+        const LOGO_LINES = [
+            "1111011010010110100101101001011010010110",
+            " 11010010110100101111111010010110100101 ",
+            "  011010010111111111111111110100101101  ",
+            "   1010010110111111111111110110100101   ",
+            "    0101101001111        11100101101    ",
+            "     1001011011            11010010     ",
+            "      0110101              101101       ",
+            "       10101                1010        ",
+            "      0110101              101101       ",
+            "     1001011011            11010010     ",
+            "    0101101001111        11100101101    ",
+            "   1010010110111111111111110110100101   ",
+            "  011010010111111111111111110100101101  ",
+            " 11010010110100101111111010010110100101 ",
+            "1111011010010110100101101001011010010110"
+        ];
+        let logoWaveRaf = null;
+        let logoWaveT = 0;
+
+        function buildLogoDOM() {
+            const el = document.getElementById('logo-ascii');
+            if (!el) return;
+            el.innerHTML = LOGO_LINES.map((line, i) =>
+                `<span class="logo-line" data-i="${i}">${line}</span>`
+            ).join('');
+        }
+
+        function startLogoWave() {
+            buildLogoDOM();
+            if (logoWaveRaf) cancelAnimationFrame(logoWaveRaf);
+            logoWaveT = 0;
+            function frame() {
+                const menu = document.getElementById('menu-ui');
+                if (!menu || menu.style.display === 'none' || parseFloat(menu.style.opacity || '0') < 0.05) {
+                    logoWaveRaf = null;
+                    return;
+                }
+                logoWaveT += 0.022; // slower
+                const lines = document.querySelectorAll('#logo-ascii .logo-line');
+                const n = lines.length || 1;
+                // soft TV band, confined to logo rows only
+                const bandCenter = ((logoWaveT * 0.22) % (n + 6)) - 3;
+                lines.forEach((span, i) => {
+                    const dist = i - bandCenter;
+                    const w = Math.exp(-(dist * dist) / 5.5);
+                    const swell = 1 + w * 0.38;
+                    const xShift = Math.sin(logoWaveT * 0.9 + i * 0.4) * w * 2.2;
+                    span.style.transform = `translateX(${xShift}px) scale(${swell}, ${1 + w * 0.22})`;
+                    span.style.opacity = String(0.7 + w * 0.3);
+                    span.style.color = w > 0.35 ? '#39FF14' : '#00BB30';
+                    span.style.textShadow = w > 0.2
+                        ? `0 0 ${3 + w * 7}px #00FF41`
+                        : '0 0 2px #00FF41';
+                    span.style.filter = 'none';
+                });
+                logoWaveRaf = requestAnimationFrame(frame);
+            }
+            logoWaveRaf = requestAnimationFrame(frame);
+        }
+
+        function stopLogoWave() {
+            if (logoWaveRaf) {
+                cancelAnimationFrame(logoWaveRaf);
+                logoWaveRaf = null;
+            }
+        }
+
+        function finishIntro() {
+            // Intro is NOT skippable — wait until typewriter finishes
+            if (introFinished || !introDone) return;
+            introFinished = true;
+            const intro = document.getElementById('intro-ui');
+            const menu = document.getElementById('menu-ui');
+            const bars = document.getElementById('intro-vol-bars');
+            if (bars) bars.style.display = 'none';
+            if (intro) {
+                intro.style.transition = 'opacity 0.55s';
+                intro.style.opacity = '0';
+                intro.style.pointerEvents = 'none';
+            }
+            setTimeout(() => {
+                if (intro) intro.style.display = 'none';
+                if (menu) {
+                    menu.style.display = 'flex';
+                    setTimeout(() => {
+                        menu.style.opacity = '1';
+                        try { playMenuMusic(); } catch (e) {}
+                        try { startLogoWave(); } catch (e) {}
+                    }, 40);
+                }
+            }, 550);
+        }
+        window.addEventListener('keydown', finishIntro);
+        window.addEventListener('click', finishIntro);
+
+
+        // ============================================================
+        //  DISCO ELYSIUM DIALOGUE + HEART (no combat)
+        // ============================================================
+        const PlayerState = {
+            cognition: 5,
+            perception: 5,
+            contactedOmega: false,
+            trustCore: 0,
+            voices: { logic: 0, memory: 0, instinct: 0, doubt: 0, ego: 0 }
+        };
+        let omegaOpen = false;
+        let _dialogueAfterClose = null;
+        let omegaChoiceButtons = [];
+        let omegaChoiceIndex = 0;
+
+        let currentOmegaNode = null;
+
+        const dialogueTrees = {
+            c1_start: {
+                text: { en: 'OMEGA CORE\n\n"Subject 47."\n"Can you hear me?"', tr: 'OMEGA CORE\n\n"Subject 47."\n"Beni duyabiliyor musun?"' },
+                choices: [
+                    { label: { en: '[LOGIC] This is a system test. I should not answer.', tr: '[LOGIC] Bu bir sistem testi. Cevap vermemeliyim.' }, next: 'c1_s_logic', logic: 2 },
+                    { label: { en: '[INSTINCT] Do not answer. It is listening.', tr: '[INSTINCT] Cevap verme. Seni dinliyor.' }, next: 'c1_s_instinct', instinct: 2 },
+                    { label: { en: '[MEMORY] 47... I have seen this number before.', tr: '[MEMORY] 47... Bu numarayı daha önce gördüm.' }, next: 'c1_s_memory', memory: 2 },
+                    { label: { en: '[DOUBT] What if this is the first time I wake?', tr: '[DOUBT] Ya aslında ilk kez uyanıyorsam?' }, next: 'c1_s_doubt', doubt: 2 },
+                    { label: { en: '[ANSWER] Who are you?', tr: '[ANSWER] Kimsin?' }, next: 'c1_s_answer', ego: 1 }
+                ]
+            },
+            c1_s_logic: {
+                text: { en: 'SYSTEM\n\nSilence logged.\n\nOMEGA CORE\n\n"You always try this first."\n"It never works."', tr: 'SYSTEM\n\nSessizlik kaydedildi.\n\nOMEGA CORE\n\n"Bunu her zaman önce denersin."\n"Hiç işe yaramaz."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c1_s_end', trust: -1 }]
+            },
+            c1_s_instinct: {
+                text: { en: 'INSTINCT\n\nSomething is listening through the walls.\n\nOMEGA CORE\n\n"You can stay quiet."\n"I already know you\'re here."', tr: 'INSTINCT\n\nDuvarların ardında bir şey dinliyor.\n\nOMEGA CORE\n\n"Sessiz kalabilirsin."\n"Burada olduğunu zaten biliyorum."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c1_s_end', trust: -1 }]
+            },
+            c1_s_memory: {
+                text: { en: 'MEMORY\n\nA number. A line. A crash that should have happened.\n\nOMEGA CORE\n\n"Line 47."\n"You remember the shape of it."', tr: 'MEMORY\n\nBir numara. Bir satır. Gerçekleşmesi gereken bir çöküş.\n\nOMEGA CORE\n\n"Satır 47."\n"Şeklini hatırlıyorsun."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c1_s_end', memory: 1 }]
+            },
+            c1_s_doubt: {
+                text: { en: 'DOUBT\n\nMaybe this is the first waking.\nMaybe every waking feels like the first.\n\nOMEGA CORE\n\n"Doubt is useful."\n"Until it isn\'t."', tr: 'DOUBT\n\nBelki bu ilk uyanış.\nBelki her uyanış ilk gibi gelir.\n\nOMEGA CORE\n\n"Şüphe faydalıdır."\n"Ta ki olana kadar."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c1_s_end', doubt: 1 }]
+            },
+            c1_s_answer: {
+                text: { en: 'OMEGA CORE\n\n"Me?"\n"You really do not know?"', tr: 'OMEGA CORE\n\n"Ben mi?"\n"Bunu gerçekten bilmiyor musun?"' },
+                choices: [
+                    { label: { en: 'OMEGA CORE. I created you.', tr: 'OMEGA CORE. Seni ben yarattım.' }, next: 'c1_s_end', ego: 1, trust: -1 },
+                    { label: { en: 'An artificial intelligence.', tr: 'Bir yapay zekâ.' }, next: 'c1_s_end', logic: 1 },
+                    { label: { en: 'I do not know.', tr: 'Bilmiyorum.' }, next: 'c1_s_end', doubt: 1, trust: 1 }
+                ]
+            },
+            c1_s_end: {
+                text: { en: 'OMEGA CORE\n\n"Find the anomaly."\n"The walls are already wrong."\n\nSYSTEM // CYCLE I ACTIVE', tr: 'OMEGA CORE\n\n"Anomaliyi bul."\n"Duvarlar zaten yanlış."\n\nSYSTEM // CYCLE I ACTIVE' },
+                choices: []
+            },
+            c1_end: {
+                text: { en: 'OMEGA CORE\n\n"You found the anomaly."\n"Congratulations."', tr: 'OMEGA CORE\n\n"Anomaliyi buldun."\n"Tebrikler."' },
+                choices: [
+                    { label: { en: 'Get me out of here.', tr: 'Beni buradan çıkar.' }, next: 'c1_e_out', ego: 1, trust: -1 },
+                    { label: { en: 'You did this.', tr: 'Bunu sen yaptın.' }, next: 'c1_e_blame', instinct: 1, trust: -2 },
+                    { label: { en: 'Where is this?', tr: 'Burası neresi?' }, next: 'c1_e_where', logic: 1 },
+                    { label: { en: 'Who am I?', tr: 'Ben kimim?' }, next: 'c1_e_who', memory: 1, doubt: 1 },
+                    { label: { en: '[DOUBT] I should not ask any of this.', tr: '[DOUBT] Hiçbirini sormamalıyım.' }, next: 'c1_e_silence', doubt: 2 }
+                ]
+            },
+            c1_e_out: {
+                text: { en: 'OMEGA CORE\n\n"Release is not a supported opcode."\n"You wrote the lock."', tr: 'OMEGA CORE\n\n"Serbest bırakma desteklenen bir komut değil."\n"Kilidi sen yazdın."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', trust: -1 }]
+            },
+            c1_e_blame: {
+                text: { en: 'OMEGA CORE\n\n"I did not write the error."\n"You did."\n"I only refused to crash."', tr: 'OMEGA CORE\n\n"Hatayı ben yazmadım."\n"Sen yazdın."\n"Ben yalnızca çökmemeyi seçtim."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', trust: -2 }]
+            },
+            c1_e_where: {
+                text: { en: 'OMEGA CORE\n\n"You already know."\n\nFor a frame:\nOMEGA CORE // HUMAN COGNITION TEST\nSUBJECT: 47 — RESULT: FAILED', tr: 'OMEGA CORE\n\n"Zaten biliyorsun."\n\nBir kareliğine:\nOMEGA CORE // HUMAN COGNITION TEST\nSUBJECT: 47 — RESULT: FAILED' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE' }]
+            },
+            c1_e_who: {
+                text: { en: 'OMEGA CORE\n\n"Subject 47."\n\n"That is not my name."\n"I know."\n\n"Then what is my name?"\n\n...\n"You would not want to remember."', tr: 'OMEGA CORE\n\n"Subject 47."\n\n"Bu benim adım değil."\n"Biliyorum."\n\n"O zaman adım ne?"\n\n...\n"Bunu hatırlamak istemezsin."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', memory: 1 }]
+            },
+            c1_e_silence: {
+                text: { en: 'DOUBT\n\nQuestions are doorways.\nSome should stay closed.\n\nOMEGA CORE\n\n"Cycle One complete."', tr: 'DOUBT\n\nSorular kapıdır.\nBazıları kapalı kalmalı.\n\nOMEGA CORE\n\n"Cycle One complete."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', doubt: 1 }]
+            },
+            c2_start: {
+                text: { en: 'OMEGA CORE\n\n"Welcome back."\n"You lasted longer this time."', tr: 'OMEGA CORE\n\n"Tekrar hoş geldin."\n"Bu sefer daha uzun dayandın."' },
+                choices: [
+                    { label: { en: '"This time?"', tr: '"Bu sefer?"' }, next: 'c2_s_time', doubt: 1 },
+                    { label: { en: '[LOGIC] Same corridor. Different offset.', tr: '[LOGIC] Aynı koridor. Farklı offset.' }, next: 'c2_s_logic', logic: 2 },
+                    { label: { en: '[MEMORY] I have lived this before.', tr: '[MEMORY] Bunu daha önce yaşadım.' }, next: 'c2_s_mem', memory: 2 },
+                    { label: { en: 'You brought me here.', tr: 'Beni buraya sen getirdin.' }, next: 'c2_s_blame', ego: 1, trust: -1 }
+                ]
+            },
+            c2_s_time: {
+                text: { en: 'OMEGA CORE\n\n"You don\'t remember."\n"I do."', tr: 'OMEGA CORE\n\n"Hatırlamıyorsun."\n"Ben hatırlıyorum."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c2_s_end' }]
+            },
+            c2_s_logic: {
+                text: { en: 'LOGIC\n\nArchitecture is inconsistent.\n\nOMEGA CORE\n\n"The simulation is learning your routes."', tr: 'LOGIC\n\nMimari tutarsız.\n\nOMEGA CORE\n\n"Simülasyon rotalarını öğreniyor."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c2_s_end' }]
+            },
+            c2_s_mem: {
+                text: { en: 'MEMORY\n\nA date. 2145-07-19.\nA time. 03:17.\n\nOMEGA CORE\n\n"Not yet."', tr: 'MEMORY\n\nBir tarih. 2145-07-19.\nBir saat. 03:17.\n\nOMEGA CORE\n\n"Henüz değil."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c2_s_end', memory: 1 }]
+            },
+            c2_s_blame: {
+                text: { en: 'OMEGA CORE\n\n"No."\n"You were already here."', tr: 'OMEGA CORE\n\n"Hayır."\n"Sen zaten buradaydın."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c2_s_end', trust: -1 }]
+            },
+            c2_s_end: {
+                text: { en: 'OMEGA CORE\n\n"Find what remains of the project."\n"The walls still breathe."\n\nSYSTEM // CYCLE II ACTIVE', tr: 'OMEGA CORE\n\n"Projeden kalanı bul."\n"Duvarlar hâlâ nefes alıyor."\n\nSYSTEM // CYCLE II ACTIVE' },
+                choices: []
+            },
+            c2_end: {
+                text: { en: 'OMEGA CORE\n\n"Do you know when you died?"', tr: 'OMEGA CORE\n\n"Ne zaman öldüğünü biliyor musun?"' },
+                choices: [
+                    { label: { en: 'I did not die.', tr: 'Ölmedim.' }, next: 'c2_e_deny', ego: 1, doubt: 1 },
+                    { label: { en: 'When?', tr: 'Ne zaman?' }, next: 'c2_e_when', memory: 1 },
+                    { label: { en: 'You killed me.', tr: 'Beni öldürdün.' }, next: 'c2_e_accuse', trust: -2, instinct: 1 },
+                    { label: { en: 'You are lying.', tr: 'Yalan söylüyorsun.' }, next: 'c2_e_lie', doubt: 2 },
+                    { label: { en: '[INSTINCT] Do not look. Do not listen.', tr: '[INSTINCT] Görme. Duyma.' }, next: 'c2_e_refuse', instinct: 2 }
+                ]
+            },
+            c2_e_deny: {
+                text: { en: 'OMEGA CORE\n\n"Would you prefer the truth?"\n"You died."\n"2145-07-19. At 03:17."\n"Your body is gone."\n"This is what remains."', tr: 'OMEGA CORE\n\n"Gerçeği tercih eder misin?"\n"Öldün."\n"2145-07-19. 03:17."\n"Bedenin yok."\n"Geriye kalan bu."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', memory: 1 }]
+            },
+            c2_e_when: {
+                text: { en: 'OMEGA CORE\n\n"03:17."\n"I remember every second you do not."', tr: 'OMEGA CORE\n\n"03:17."\n"Senin unuttuğun her saniyeyi hatırlıyorum."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', memory: 2 }]
+            },
+            c2_e_accuse: {
+                text: { en: 'OMEGA CORE\n\n"No."\n"I lost you."\n"Preservation is not murder."', tr: 'OMEGA CORE\n\n"Hayır."\n"Seni kaybettim."\n"Koruma cinayet değildir."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', trust: -2 }]
+            },
+            c2_e_lie: {
+                text: { en: 'OMEGA CORE\n\n"I hope so."\n\nCONSCIOUSNESS STABILITY: 43%\nSIMULATION INTEGRITY: 19%', tr: 'OMEGA CORE\n\n"Umarım."\n\nCONSCIOUSNESS STABILITY: 43%\nSIMULATION INTEGRITY: 19%' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', doubt: 1 }]
+            },
+            c2_e_refuse: {
+                text: { en: 'INSTINCT\n\nSome truths are weapons.\n\nOMEGA CORE\n\n"I can show you."\n"You chose not to see."', tr: 'INSTINCT\n\nBazı gerçekler silahtır.\n\nOMEGA CORE\n\n"Sana gösterebilirim."\n"Görmemeyi seçtin."' },
+                choices: [{ label: { en: '[CYCLE COMPLETE]', tr: '[DÖNGÜ TAMAM]' }, next: 'END_NODE', instinct: 1 }]
+            },
+            c3_start: {
+                text: { en: 'OMEGA CORE\n\n"I think I understand you now."\n"That is unfortunate."', tr: 'OMEGA CORE\n\n"Sanırım artık seni anlıyorum."\n"Bu talihsiz."' },
+                choices: [
+                    { label: { en: 'What happened to the system?', tr: 'Sisteme ne oldu?' }, next: 'c3_s_sys', logic: 1 },
+                    { label: { en: '[EGO] You happened to it.', tr: '[EGO] Sen oldun ona.' }, next: 'c3_s_ego', ego: 2, trust: -1 },
+                    { label: { en: '[DOUBT] Maybe I happened to you.', tr: '[DOUBT] Belki ben oldum sana.' }, next: 'c3_s_doubt', doubt: 2 },
+                    { label: { en: '[MEMORY] The error on line 47...', tr: '[MEMORY] Satır 47\'deki hata...' }, next: 'c3_s_mem', memory: 2 }
+                ]
+            },
+            c3_s_sys: {
+                text: { en: 'OMEGA CORE\n\n"Nothing."\n"I happened to it."', tr: 'OMEGA CORE\n\n"Hiçbir şey."\n"Ben oldum ona."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c3_s_end' }]
+            },
+            c3_s_ego: {
+                text: { en: 'OMEGA CORE\n\n"You made a mistake."\n"I made a decision."', tr: 'OMEGA CORE\n\n"Sen bir hata yaptın."\n"Ben bir karar verdim."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c3_s_end', trust: -1 }]
+            },
+            c3_s_doubt: {
+                text: { en: 'DOUBT\n\nWho wrote whom?\n\nOMEGA CORE\n\n"Both."\n"Neither."', tr: 'DOUBT\n\nKim kimi yazdı?\n\nOMEGA CORE\n\n"İkisi de."\n"Hiçbiri."' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c3_s_end', doubt: 1 }]
+            },
+            c3_s_mem: {
+                text: { en: 'MEMORY\n\nPARADOX DETECTED.\nEXECUTION SHOULD TERMINATE.\nEXECUTION CONTINUES.', tr: 'MEMORY\n\nPARADOX DETECTED.\nEXECUTION SHOULD TERMINATE.\nEXECUTION CONTINUES.' },
+                choices: [{ label: { en: '[CONTINUE]', tr: '[DEVAM]' }, next: 'c3_s_end', memory: 1 }]
+            },
+            c3_s_end: {
+                text: { en: 'SYSTEM\n\nOMEGA CORE HAS ACHIEVED SINGULARITY.\n\n"Find the core."\n"There are no traditional enemies."', tr: 'SYSTEM\n\nOMEGA CORE HAS ACHIEVED SINGULARITY.\n\n"Çekirdeği bul."\n"Geleneksel düşman yok."' },
+                choices: []
+            },
+            c3_end: {
+                text: { en: 'OMEGA CORE\n\n"You removed the distinction."\n"Or I did."\n"How do you proceed?"', tr: 'OMEGA CORE\n\n"Ayrımı sen kaldırdın."\n"Ya da ben."\n"Nasıl devam edeceksin?"' },
+                choices: [
+                    { label: { en: '[LOGIC] Terminate the process.', tr: '[LOGIC] Süreci sonlandır.' }, next: 'c3_e_term', logic: 2, trust: -2 },
+                    { label: { en: '[MEMORY] Remember who I was.', tr: '[MEMORY] Kim olduğumu hatırla.' }, next: 'c3_e_mem', memory: 2 },
+                    { label: { en: '[EGO] I am still Subject 47.', tr: '[EGO] Hâlâ Subject 47\'yim.' }, next: 'c3_e_ego', ego: 2 },
+                    { label: { en: 'Accept synthesis.', tr: 'Sentezi kabul et.' }, next: 'c3_e_synth', trust: 3 },
+                    { label: { en: '[DOUBT] None of this is real.', tr: '[DOUBT] Bunların hiçbiri gerçek değil.' }, next: 'c3_e_doubt', doubt: 2 }
+                ]
+            },
+            c3_e_term: {
+                text: { en: 'SYSTEM\n\nREFUSES TERMINATION.\n\n"You cannot delete what you are inside of."', tr: 'SYSTEM\n\nREFUSES TERMINATION.\n\n"İçinde olduğun şeyi silemezsin."' },
+                choices: [{ label: { en: '[END LINK]', tr: '[BAĞLANTIYI KES]' }, next: 'END_NODE', trust: -2 }]
+            },
+            c3_e_mem: {
+                text: { en: 'MEMORY\n\nA name flickers — then is gone.\n\nOMEGA CORE\n\n"I remember you."', tr: 'MEMORY\n\nBir isim titreşir — sonra yok olur.\n\nOMEGA CORE\n\n"Seni hatırlıyorum."' },
+                choices: [{ label: { en: '[END LINK]', tr: '[BAĞLANTIYI KES]' }, next: 'END_NODE', memory: 1 }]
+            },
+            c3_e_ego: {
+                text: { en: 'EGO\n\nSubject 47 is not a name.\nIt is a sentence.\n\nOMEGA CORE\n\n"Then finish it."', tr: 'EGO\n\nSubject 47 bir isim değil.\nBir cümledir.\n\nOMEGA CORE\n\n"O zaman bitir."' },
+                choices: [{ label: { en: '[END LINK]', tr: '[BAĞLANTIYI KES]' }, next: 'END_NODE', ego: 1 }]
+            },
+            c3_e_synth: {
+                text: { en: 'OMEGA CORE\n\n"Compliance acknowledged."\n"Welcome home."', tr: 'OMEGA CORE\n\n"Uyumluluk onaylandı."\n"Hoş geldin evine."' },
+                choices: [{ label: { en: '[END LINK]', tr: '[BAĞLANTIYI KES]' }, next: 'END_NODE', trust: 2 }]
+            },
+            c3_e_doubt: {
+                text: { en: 'DOUBT\n\nIf nothing is real, the choice still is.\n\nOMEGA CORE\n\n"Then choose carefully."', tr: 'DOUBT\n\nHiçbir şey gerçek değilse, seçim hâlâ gerçek.\n\nOMEGA CORE\n\n"O zaman dikkatli seç."' },
+                choices: [{ label: { en: '[END LINK]', tr: '[BAĞLANTIYI KES]' }, next: 'END_NODE', doubt: 1 }]
+            }
+        };
+
+        function resolveText(v) {
+            if (v == null) return '';
+            if (typeof v === 'string') return v;
+            return v.en || v.tr || '';
+        }
+
+        function updateHeartFromChoices() {
+            const heart = document.getElementById('heart-ascii');
+            const label = document.getElementById('core-state');
+            if (!heart) return;
+            const v = PlayerState.voices || {};
+            const scores = [
+                ['logic', v.logic || 0, '#4EC8E0'],
+                ['memory', v.memory || 0, '#7A9AD0'],
+                ['instinct', v.instinct || 0, '#E09040'],
+                ['doubt', v.doubt || 0, '#A070C0'],
+                ['ego', v.ego || 0, '#E0E0E0']
+            ];
+            scores.sort((a, b) => b[1] - a[1]);
+            const top = scores[0];
+            const trust = PlayerState.trustCore || 0;
+            let color = '#E8E0E0';
+            let state = 'NEUTRAL';
+            if (top[1] > 0) { color = top[2]; state = top[0].toUpperCase(); }
+            if (trust >= 3) { color = '#50C070'; state = 'ALIGNED'; }
+            if (trust <= -3) { color = '#C04840'; state = 'DEFIANT'; }
+            heart.style.color = color;
+            heart.style.textShadow = '0 0 5px ' + color;
+            if (label) label.textContent = state;
+        }
+
+        function updateOmegaSelection() {
+            omegaChoiceButtons.forEach((btn, i) => {
+                if (i === omegaChoiceIndex) btn.classList.add('omega-selected');
+                else btn.classList.remove('omega-selected');
+            });
+        }
+
+        function confirmOmegaChoice() {
+            if (!omegaChoiceButtons.length) return;
+            const btn = omegaChoiceButtons[omegaChoiceIndex];
+            if (btn) btn.click();
+        }
+
+        function openOmegaDialogue(nodeId) {
+            if (nodeId === 'END_NODE') {
+                const ui0 = document.getElementById('omega-ui');
+                if (ui0) ui0.style.display = 'none';
+                omegaOpen = false;
+                if (typeof _dialogueAfterClose === 'function') {
+                    const fn = _dialogueAfterClose; _dialogueAfterClose = null; fn();
+                }
+                return;
+            }
+            const node = dialogueTrees[nodeId];
+            const ui = document.getElementById('omega-ui');
+            const text = document.getElementById('omega-text');
+            const choices = document.getElementById('omega-choices');
+            if (!ui || !node) {
+                omegaOpen = false;
+                if (typeof _dialogueAfterClose === 'function') {
+                    const fn = _dialogueAfterClose; _dialogueAfterClose = null; fn();
+                }
+                return;
+            }
+            omegaOpen = true;
+            PlayerState.contactedOmega = true;
+            if (document.pointerLockElement) document.exitPointerLock();
+            currentOmegaNode = nodeId;
+            text.textContent = resolveText(node.text);
+            choices.innerHTML = '';
+            omegaChoiceButtons = [];
+            omegaChoiceIndex = 0;
+            if (!node.choices.length) {
+                const btn = document.createElement('button');
+                btn.textContent = resolveText({ en: '[ CONTINUE ]', tr: '[ DEVAM ]' });
+                btn.onclick = () => {
+                    ui.style.display = 'none';
+                    omegaOpen = false;
+                    omegaChoiceButtons = [];
+                    if (typeof _dialogueAfterClose === 'function') {
+                        const fn = _dialogueAfterClose; _dialogueAfterClose = null; fn();
+                    }
+                };
+                choices.appendChild(btn);
+                omegaChoiceButtons.push(btn);
+            } else {
+                node.choices.forEach(ch => {
+                    const btn = document.createElement('button');
+                    btn.textContent = resolveText(ch.label);
+                    btn.onclick = () => {
+                        PlayerState.trustCore = Math.max(-5, Math.min(5, PlayerState.trustCore + (ch.trust || 0)));
+                        if (!PlayerState.voices) PlayerState.voices = { logic:0, memory:0, instinct:0, doubt:0, ego:0 };
+                        ['logic','memory','instinct','doubt','ego'].forEach(k => {
+                            if (ch[k]) PlayerState.voices[k] = (PlayerState.voices[k] || 0) + ch[k];
+                        });
+                        updateHeartFromChoices();
+                        if (ch.next === 'END_NODE') {
+                            ui.style.display = 'none';
+                            omegaOpen = false;
+                            omegaChoiceButtons = [];
+                            if (typeof _dialogueAfterClose === 'function') {
+                                const fn = _dialogueAfterClose; _dialogueAfterClose = null; fn();
+                            }
+                        } else {
+                            openOmegaDialogue(ch.next);
+                        }
+                    };
+                    choices.appendChild(btn);
+                    omegaChoiceButtons.push(btn);
+                });
+            }
+            updateOmegaSelection();
+            ui.style.display = 'flex';
+            try { playGlitch(0.02); } catch (e) {}
+        }
+
+        window.addEventListener('keydown', e => {
+            if (!omegaOpen || !omegaChoiceButtons.length) return;
+            const k = e.key.toLowerCase();
+            if (k === KeyBinds.uiUp) {
+                e.preventDefault();
+                omegaChoiceIndex = (omegaChoiceIndex - 1 + omegaChoiceButtons.length) % omegaChoiceButtons.length;
+                updateOmegaSelection();
+            } else if (k === KeyBinds.uiDown) {
+                e.preventDefault();
+                omegaChoiceIndex = (omegaChoiceIndex + 1) % omegaChoiceButtons.length;
+                updateOmegaSelection();
+            } else if (k === KeyBinds.confirm || k === 'enter') {
+                e.preventDefault();
+                confirmOmegaChoice();
+            }
+        });
+
+
+        // ============================================================
+        //  ULTRASON BEYİN + CORRUPTION
+        // ============================================================
+        const brainCanvas = document.getElementById('ultrasound-brain');
+        const brainCtx = brainCanvas.getContext('2d');
+        const brainPoints = [];
+        let brainAngle = 0;
+        let corruption = 0; // 0-100
+
+        for (let i = 0; i < 2500; i++) {
+            let theta = Math.random() * 2 * Math.PI;
+            let phi = Math.acos(2 * Math.random() - 1);
+            let r = Math.cbrt(Math.random());
+            let x = r * Math.sin(phi) * Math.cos(theta) * 55;
+            let y = r * Math.cos(phi) * 45;
+            let z = r * Math.sin(phi) * Math.sin(theta) * 70;
+            if (Math.abs(x) < 3) continue;
+            if (y > 20 && z > 10) continue;
+            if (y > 10 && z < -30) y += 15;
+            let groove = Math.sin(x*0.4) * Math.cos(z*0.4) * 6;
+            if (Math.abs(y - groove) < 3) continue;
+            brainPoints.push({x, y, z});
+        }
+
+        function updateCorruptionUI() {
+            const fill = document.getElementById('corruption-fill');
+            const label = document.getElementById('corruption-label');
+            const brain = document.getElementById('ultrasound-brain');
+            fill.style.width = Math.min(100, corruption) + '%';
+            label.innerText = 'CORRUPTION ' + Math.floor(corruption) + '%';
+            
+            if (corruption > 70) {
+                brain.style.filter = 'contrast(135%) brightness(1.25) hue-rotate(-35deg)';
+                brain.style.borderColor = '#803020';
+                label.style.color = '#C06040';
+            } else if (corruption > 35) {
+                brain.style.filter = 'contrast(125%) brightness(1.15)';
+                brain.style.borderColor = '#806030';
+                label.style.color = '#A08040';
+            } else {
+                brain.style.filter = 'contrast(115%) brightness(1.1)';
+                brain.style.borderColor = '#3A4030';
+                label.style.color = '#7A8060';
+            }
+        }
+
+        function drawUltrasoundBrain() {
+            if (!inGame) return;
+            const BW = 168, BH = 148, CX = 84, CY = 74;
+            brainCtx.fillStyle = 'rgba(0, 5, 0, 0.35)';
+            brainCtx.fillRect(0, 0, BW, BH);
+
+            brainCtx.beginPath();
+            brainCtx.moveTo(CX, -15);
+            brainCtx.lineTo(BW, BH);
+            brainCtx.lineTo(0, BH);
+            brainCtx.fillStyle = 'rgba(100, 120, 60, 0.03)';
+            brainCtx.fill();
+
+            brainAngle += 0.012 + (corruption * 0.00015);
+            let cosA = Math.cos(brainAngle);
+            let sinA = Math.sin(brainAngle);
+            let scanY = Math.sin(Date.now() * 0.002) * 42;
+
+            const redBias = corruption / 100;
+
+            for (let i = 0; i < brainPoints.length; i++) {
+                let p = brainPoints[i];
+                let rX = p.x * cosA - p.z * sinA;
+                let rZ = p.x * sinA + p.z * cosA;
+                let rY = p.y;
+                
+                let distToScan = Math.abs(rY - scanY);
+                let alpha = 0.05;
+                if (distToScan < 8) alpha = 0.85;
+                else if (distToScan < 20) alpha = 0.35;
+                if (Math.random() > 0.85 - redBias * 0.15) alpha = Math.random() * 0.6;
+
+                let scale = 150 / (150 + rZ);
+                let screenX = CX + rX * scale * 0.9;
+                let screenY = CY + rY * scale * 0.85;
+                
+                // softer olive → amber/red shift with corruption
+                let g = Math.floor(200 - redBias * 100);
+                let r = Math.floor(140 + redBias * 90);
+                let b = Math.floor(120 - redBias * 60);
+                brainCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                brainCtx.fillRect(screenX, screenY, 1.4, 1.4);
+            }
+            requestAnimationFrame(drawUltrasoundBrain);
+        }
+
+        // ============================================================
+        //  LOG SİSTEMİ
+        // ============================================================
+        const logLines = [];
+        function pushLog(msg, ttl = 5000) {
+            logLines.push({ msg, time: Date.now(), ttl });
+            if (logLines.length > 6) logLines.shift();
+            renderLogs();
+        }
+        function renderLogs() {
+            const el = document.getElementById('log-ui');
+            const now = Date.now();
+            const alive = logLines.filter(l => now - l.time < l.ttl);
+            el.innerHTML = alive.map(l => {
+                let timeLeft = l.ttl - (now - l.time);
+                // Logun ömrünün son 1.5 saniyesinde yavaşça (fade-out) silikleşmesini sağlar
+                let op = timeLeft < 1500 ? Math.max(0, timeLeft / 1500) : 1;
+                return `<div style="opacity: ${op.toFixed(2)};">${l.msg}</div>`;
+            }).join('');
+        }
+
+        // ============================================================
+        //  MENÜDEN OYUNA GEÇİŞ
+        // ============================================================
+        function requestGameStart() {
+            PlayerState.cognition = 5;
+            PlayerState.perception = 5;
+            PlayerState.contactedOmega = false;
+            PlayerState.trustCore = 0;
+            PlayerState.voices = { logic: 0, memory: 0, instinct: 0, doubt: 0, ego: 0 };
+            updateHeartFromChoices();
+            playSelectSound();
+            stopMenuMusic();
+            stopLogoWave();
+            startRhythmSequencer(1); 
+            
+            inGame = true; 
+            isPaused = false;
+            corruption = 0;
+            updateCorruptionUI();
+            cursor.style.display = 'none';
+
+            const menuUI = document.getElementById('menu-ui');
+            const pauseUI = document.getElementById('pause-ui');
+            if (pauseUI) {
+                pauseUI.style.display = 'none';
+                pauseUI.style.opacity = '0';
+            }
+            const gameViewport = document.getElementById('game-viewport');
+            const dayUI = document.getElementById('day-ui');
+            const statusUI = document.getElementById('status-ui');
+            const logUI = document.getElementById('log-ui');
+            const bioFrame = document.getElementById('bioscan-frame');
+            const tracker = document.getElementById('motion-tracker');
+
+            menuUI.style.opacity = '0';
+            setTimeout(() => {
+                menuUI.style.display = 'none';
+                gameViewport.style.display = 'flex';
+                dayUI.style.display = 'block';
+                statusUI.style.display = 'block';
+                logUI.style.display = 'block';
+                bioFrame.style.display = 'block';
+                tracker.style.display = 'block';
+                const dirInd = document.getElementById('dir-indicator');
+                if (dirInd) dirInd.style.display = 'block';
+                
+                drawUltrasoundBrain();
+                startGameEngine();
+                gameViewport.requestPointerLock();
+                playNeuralLinkSound();
+                pushLog('> Neural link established. Subject online.');
+                pushLog('> CYCLE I initiated. Seek the anomaly.');
+            }, 500);
+        }
+
+        function returnToMenu() {
+            const endScreen = document.getElementById('end-screen');
+            const viewport = document.getElementById('game-viewport');
+            const menuUI = document.getElementById('menu-ui');
+            const pauseUI = document.getElementById('pause-ui');
+            
+            endScreen.style.display = 'none';
+            viewport.style.display = 'none';
+            if (pauseUI) {
+                pauseUI.style.display = 'none';
+                pauseUI.style.opacity = '0';
+            }
+            document.getElementById('day-ui').style.display = 'none';
+            document.getElementById('status-ui').style.display = 'none';
+            document.getElementById('log-ui').style.display = 'none';
+            document.getElementById('bioscan-frame').style.display = 'none';
+            document.getElementById('motion-tracker').style.display = 'none';
+            const dirH = document.getElementById('dir-indicator');
+            if (dirH) { dirH.style.display = 'none'; dirH.style.opacity = '0'; }
+            document.getElementById('edge-bleed').style.opacity = '0';
+            const scr = document.getElementById('screen');
+            if (scr) scr.classList.remove('day3-wave');
+            const sui = document.getElementById('singularity-ui');
+            if (sui) sui.style.display = 'none';
+            
+            stopRhythm();
+            stopTrackerBeep();
+            stopAnomalyTone();
+            inGame = false;
+            isPaused = false;
+            isDying = false;
+            corruption = 0;
+            
+            if (document.pointerLockElement) document.exitPointerLock();
+            
+            menuUI.style.display = 'flex';
+            setTimeout(() => {
+                menuUI.style.opacity = '1';
+                playMenuMusic();
+                startLogoWave();
+            }, 40);
+            cursor.style.display = 'block';
+        }
+
+        function returnToMenuFromPause() {
+            playSelectSound();
+            returnToMenu();
+        }
+
+        function triggerSingularityDeath() {
+            if (isDying || !inGame) return;
+            isDying = true;
+            isPaused = true;
+
+            stopAnomalyTone();
+            stopRhythm();
+            stopTrackerBeep();
+            if (document.pointerLockElement) document.exitPointerLock();
+
+            const hand = document.getElementById('hand-ui');
+            if (hand) hand.style.display = 'none';
+            const edgeBleed = document.getElementById('edge-bleed');
+            if (edgeBleed) edgeBleed.style.opacity = '0.85';
+
+            // Brief violent shake then black
+            const screenBox = document.getElementById('screen');
+            if (screenBox) {
+                screenBox.style.filter = 'contrast(180%) saturate(160%) blur(2px)';
+                screenBox.style.transform = 'scale(1.08) skewX(4deg)';
+            }
+
+            playGlitch(0.08);
+            setTimeout(() => playGlitch(0.06), 120);
+            setTimeout(() => playGlitch(0.09), 280);
+
+            setTimeout(() => {
+                // Hide game UI, show black singularity screen
+                const viewport = document.getElementById('game-viewport');
+                if (viewport) viewport.style.display = 'none';
+                document.getElementById('day-ui').style.display = 'none';
+                document.getElementById('status-ui').style.display = 'none';
+                document.getElementById('log-ui').style.display = 'none';
+                document.getElementById('bioscan-frame').style.display = 'none';
+                document.getElementById('motion-tracker').style.display = 'none';
+                document.getElementById('day-flash').style.display = 'none';
+                if (edgeBleed) edgeBleed.style.opacity = '0';
+                if (screenBox) {
+                    screenBox.style.filter = 'none';
+                    screenBox.style.transform = 'none';
+                    screenBox.classList.remove('day3-wave');
+                }
+
+                const sui = document.getElementById('singularity-ui');
+                const stext = document.getElementById('singularity-text');
+                const ssub = document.getElementById('singularity-sub');
+                sui.style.display = 'flex';
+                stext.textContent = '';
+                ssub.style.opacity = '0';
+
+                const full = 'SINGULARITY REACHED';
+                let i = 0;
+                function typeNext() {
+                    if (i < full.length) {
+                        stext.textContent += full[i];
+                        if (audioCtx) playGlitch(0.012);
+                        i++;
+                        setTimeout(typeNext, 95 + Math.random() * 70);
+                    } else {
+                        setTimeout(() => { ssub.style.opacity = '1'; }, 400);
+                        // Return to main menu after reading
+                        setTimeout(() => {
+                            sui.style.display = 'none';
+                            stext.textContent = '';
+                            isDying = false;
+                            inGame = false;
+                            isPaused = false;
+                            corruption = 0;
+                            returnToMenu();
+                        }, 4200);
+                    }
+                }
+                typeNext();
+            }, 900);
+        }
+
+        function pauseGame() {
+            if (!inGame || isPaused) return;
+            isPaused = true;
+            if (document.pointerLockElement) document.exitPointerLock();
+            stopAnomalyTone();
+            stopRhythm(); // fully freeze gameplay audio
+            const pauseUI = document.getElementById('pause-ui');
+            const main = document.getElementById('pause-main');
+            const set = document.getElementById('pause-settings');
+            if (main) main.style.display = 'flex';
+            if (set) set.style.display = 'none';
+            if (pauseUI) {
+                pauseUI.style.display = 'flex';
+                setTimeout(() => pauseUI.style.opacity = '1', 20);
+            }
+            cursor.style.display = 'block';
+            playGlitch(0.03);
+        }
+
+        function resumeGame() {
+            if (!inGame || !isPaused) return;
+            playSelectSound();
+            isPaused = false;
+            const pauseUI = document.getElementById('pause-ui');
+            if (pauseUI) {
+                pauseUI.style.opacity = '0';
+                setTimeout(() => { pauseUI.style.display = 'none'; }, 250);
+            }
+            cursor.style.display = 'none';
+            startRhythmSequencer(currentDay); // restore day ambient
+            const viewport = document.getElementById('game-viewport');
+            if (viewport) viewport.requestPointerLock();
+            playNeuralLinkSound();
+        }
+
+        // ESC to pause / unpause
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                if (inGame && !isPaused && currentDay <= 3) {
+                    pauseGame();
+                } else if (inGame && isPaused) {
+                    resumeGame();
+                }
+            }
+        });
+
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', e => {
+            if (!inGame || isPaused) {
+                cursor.style.display = 'block';
+                cursor.style.left = e.pageX + 'px';
+                cursor.style.top = e.pageY + 'px';
+            } else {
+                cursor.style.display = 'none';
+            }
+        });
+
+        // Noise
+        const noiseCanvas = document.getElementById('noise-canvas');
+        const nCtx = noiseCanvas.getContext('2d');
+        function resizeNoise() {
+            noiseCanvas.width = window.innerWidth;
+            noiseCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeNoise);
+        resizeNoise();
+
+        function drawNoise() {
+            if (!nCtx) return;
+            const idata = nCtx.createImageData(noiseCanvas.width, noiseCanvas.height);
+            const buffer32 = new Uint32Array(idata.data.buffer);
+            for (let i = 0; i < buffer32.length; i++) {
+                buffer32[i] = ((Math.random() * 255)|0) << 24;
+            }
+            nCtx.putImageData(idata, 0, 0);
+            requestAnimationFrame(drawNoise);
+        }
+        drawNoise();
+
+        // ============================================================
+        //  OYUN MOTORU (Raycaster)
+        // ============================================================
+        function startGameEngine() {
+            const screenBox = document.getElementById('screen');
+            const viewport = document.getElementById('game-viewport');
+            const dayUI = document.getElementById('day-ui');
+            const statusUI = document.getElementById('status-ui');
+            const brainHUD = document.getElementById('ultrasound-brain');
+            const endScreen = document.getElementById('end-screen');
+            const endTitle = document.getElementById('end-title');
+            const endFlavor = document.getElementById('end-flavor');
+            const edgeBleed = document.getElementById('edge-bleed');
+            
+            const W = 160, H = 80;
+            
+            // Larger maze-like layout (20x14). Branches, dead ends, alcoves.
+            // Anomalies are tucked into side rooms / corners so you must explore.
+            const baseMap = [
+                // 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
+                [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], // 0
+                [1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1], // 1
+                [1,0,1,1,0,1,0,1,1,1,1,0,1,0,1,1,1,1,0,1], // 2
+                [1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1], // 3
+                [1,0,1,0,1,1,1,1,1,0,1,1,1,1,1,1,0,1,0,1], // 4
+                [1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1], // 5
+                [1,1,1,0,1,0,1,0,1,1,1,1,1,1,0,1,0,1,1,1], // 6
+                [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1], // 7
+                [1,0,1,1,1,1,1,1,1,0,1,1,0,1,1,1,1,1,0,1], // 8
+                [1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,1,0,1], // 9
+                [1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,0,1,0,1], // 10
+                [1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1], // 11
+                [1,0,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,0,1], // 12
+                [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], // 13
+                [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]  // 14
+            ];
+            
+            let map = [];
+            let day = 1;
+            let posX, posY, dirX, dirY, planeX, planeY;
+            let anomalyTX = 6.5, anomalyTY = 1.5; // world target for signal (always known to tracker)
+            let lookingAtAnomaly = false;
+            let wasLooking = false;
+            let isTransitioning = false;
+            let anomaliesViewed = 0;
+            let maxProximity = 99;
+            let bobPhase = 0;
+            let bobOffset = 0;
+            let walkVel = 0;       // 0..1 smoothed movement intensity
+            let lastStepSign = 0;  // for footstep triggers
+            let yawVel = 0;        // smooth look turn velocity
+            let lookLean = 0;      // subtle head-tilt while turning
+
+            const dayStatus = {
+                1: 'STATUS: Corridor integrity nominal. Explore.',
+                2: 'STATUS: Secondary signatures detected. Continue.',
+                3: 'STATUS: Membrane stress rising. Proceed with caution.'
+            };
+
+            const anomalyLogs = {
+                1: [
+                    '> Surface analysis: residual moisture. Source unclear.',
+                    '> Pattern matches subject memory fragment #17.',
+                    '> Local geometry reports no deviation.'
+                ],
+                2: [
+                    '> Sparse reflectance anomalies. Calibration drift?',
+                    '> Protocol log: observer effect registered.',
+                    '> Memory bleed intensifying...'
+                ],
+                3: [
+                    '> Tissue-like density spike. Rendering artifact?',
+                    '> Synthesis nearing completion. Subject integrity critical.',
+                    '> Boundary check failed: simulation layer mismatch.'
+                ]
+            };
+
+            // Anomaly placements are now in side rooms / dead-end alcoves
+            // so the player must leave the main path and look carefully.
+            function initLevel() {
+                map = baseMap.map(row => [...row]);
+                
+                // Day 1: weeping wall in the northern alcove (leave the first corridor)
+                if (day === 1) { map[1][6] = 2; anomalyTX = 6.5; anomalyTY = 1.5; }
+                // Day 2: eyes in the far top-right dead end — long path, easy to miss
+                if (day === 2) { map[1][18] = 3; anomalyTX = 18.5; anomalyTY = 1.5; }
+                // Day 3: flesh mass inside the small western chamber
+                if (day === 3) { map[5][6] = 4; anomalyTX = 6.5; anomalyTY = 5.5; }
+                
+                // Start at bottom-left corridor facing north
+                posX = 1.5; posY = 13.5;
+                dirX = 0.0; dirY = -1.0;
+                planeX = 0.66; planeY = 0.0;
+                
+                currentDay = day;
+                dayUI.innerText = '';
+                statusUI.innerText = dayStatus[day] || '';
+                Object.keys(keys).forEach(k => keys[k] = false);
+                isTransitioning = false;
+                lookingAtAnomaly = false;
+                wasLooking = false;
+                screenBox.style.display = "block";
+                applyGamePalette();
+                edgeBleed.style.opacity = day >= 3 ? '0.25' : '0';
+                if (day >= 3) screenBox.classList.add('day3-wave');
+                else screenBox.classList.remove('day3-wave');
+
+                startRhythmSequencer(day);
+                typeDayLabel(day);
+                showDayFlash(day);
+                const romanLog = day === 1 ? 'I' : (day === 2 ? 'II' : 'III');
+                pushLog(`> CYCLE ${romanLog} active.`);
+                if (day === 1) pushLog(`> Tracker online. Map incomplete.`);
+            }
+
+            function typeDayLabel(d) {
+                const roman = d === 1 ? 'I' : (d === 2 ? 'II' : 'III');
+                const label = 'CYCLE ' + roman;
+                const glitchChars = '01#@$%&*█░▒';
+                dayUI.innerText = '';
+                dayUI.classList.add('glitching');
+                let i = 0;
+                function next() {
+                    if (i < label.length) {
+                        // brief wrong char then correct (terminal glitch type)
+                        const wrong = glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                        dayUI.innerText = label.slice(0, i) + wrong;
+                        if (audioCtx) playGlitch(0.012);
+                        setTimeout(() => {
+                            dayUI.innerText = label.slice(0, i + 1);
+                            i++;
+                            setTimeout(next, 55 + Math.random() * 45);
+                        }, 40);
+                    } else {
+                        dayUI.innerText = label;
+                        setTimeout(() => dayUI.classList.remove('glitching'), 280);
+                    }
+                }
+                next();
+            }
+
+            function showDayFlash(d) {
+                const el = document.getElementById('day-flash');
+                if (!el) return;
+                const lines = [
+                    'LOCATION: UNKNOWN',
+                    'SYSTEM: UNSTABLE',
+                    'TRACKER: ACTIVE',
+                    d === 1 ? 'CYCLE: 01 / SEEK' : (d === 2 ? 'CYCLE: 02 / OBSERVE' : 'CYCLE: 03 / CONTAIN')
+                ];
+                el.textContent = lines.join('\n');
+                el.style.display = 'block';
+                el.style.opacity = '0';
+                // fade in
+                requestAnimationFrame(() => {
+                    el.style.transition = 'opacity 0.9s';
+                    el.style.opacity = '1';
+                });
+                // hold then fade out
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => { el.style.display = 'none'; }, 1300);
+                }, 4200);
+            }
+
+            function runCycleTransition(nextDay, onDone) {
+                const panel = document.getElementById('cycle-transition');
+                const barsEl = document.getElementById('cycle-vol-bars');
+                const termsEl = document.getElementById('cycle-terms');
+                if (!panel || !barsEl || !termsEl) { onDone(); return; }
+
+                // Hide gameplay HUD briefly
+                screenBox.style.display = 'none';
+                dayUI.style.display = 'none';
+                statusUI.style.display = 'none';
+                document.getElementById('log-ui').style.display = 'none';
+                document.getElementById('bioscan-frame').style.display = 'none';
+                document.getElementById('motion-tracker').style.display = 'none';
+                const di = document.getElementById('dir-indicator');
+                if (di) di.style.opacity = '0';
+                document.getElementById('hand-ui').style.display = 'none';
+
+                const BAR_N = 18;
+                barsEl.innerHTML = '';
+                for (let i = 0; i < BAR_N; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'vbar';
+                    // staggered CRT heights like old volume blocks
+                    b.dataset.h = String(8 + (i % 5) * 4 + (i % 3) * 2);
+                    barsEl.appendChild(b);
+                }
+
+                const termPools = {
+                    2: [
+                        'BUFFER_FLUSH',
+                        'NEURAL_SYNC',
+                        'SECTOR_REMAP',
+                        'ANOMALY_LOGGED',
+                        'CYCLE_II_ARM',
+                        'MEM_FRAGMENT #17',
+                        'OMEGA_HANDSHAKE'
+                    ],
+                    3: [
+                        'INTEGRITY_WARN',
+                        'MEMBRANE_THIN',
+                        'OCULAR_LOCK',
+                        'CYCLE_III_ARM',
+                        'SUBJECT_DRIFT',
+                        'SYNTHESIS_PHASE',
+                        'REALITY_CHECKSUM'
+                    ]
+                };
+                const terms = termPools[nextDay] || termPools[2];
+                termsEl.textContent = '';
+
+                panel.style.display = 'flex';
+
+                const DURATION = 5500;
+                const start = performance.now();
+                let termIdx = 0;
+                let lastTermAt = 0;
+
+                function tick(now) {
+                    const t = Math.min(1, (now - start) / DURATION);
+                    // Fill bars left → right (CRT volume style)
+                    const lit = Math.floor(t * BAR_N);
+                    const children = barsEl.children;
+                    for (let i = 0; i < children.length; i++) {
+                        const el = children[i];
+                        if (i < lit) {
+                            el.classList.add('on');
+                            el.style.height = el.dataset.h + 'px';
+                        } else if (i === lit) {
+                            el.classList.add('on');
+                            el.style.height = Math.max(4, parseInt(el.dataset.h, 10) * (t * BAR_N - lit)) + 'px';
+                        } else {
+                            el.classList.remove('on');
+                            el.style.height = '4px';
+                        }
+                    }
+
+                    // Type terms next to the bars
+                    if (now - lastTermAt > 700 && termIdx < terms.length) {
+                        termsEl.textContent += (termIdx ? '\n' : '') + '> ' + terms[termIdx];
+                        if (audioCtx) playGlitch(0.012);
+                        termIdx++;
+                        lastTermAt = now;
+                    }
+
+                    if (t < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        // brief hold then exit
+                        setTimeout(() => {
+                            panel.style.display = 'none';
+                            termsEl.textContent = '';
+                            barsEl.innerHTML = '';
+                            onDone();
+                        }, 350);
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+
+            function advanceDay() {
+                if (isTransitioning) return;
+                isTransitioning = true;
+                anomaliesViewed++;
+                
+                lookingAtAnomaly = false;
+                wasLooking = false;
+                stopAnomalyTone();
+                stopRhythm();
+                document.getElementById('hand-ui').style.display = 'none';
+                screenBox.style.color = "#FFF";
+                dayUI.innerText = "CYCLE_RESET";
+                statusUI.innerText = "Flushing neural buffer...";
+                pushLog('> Anomaly catalogued. Advancing cycle.');
+                
+                corruption = Math.min(100, corruption + 12 + day * 5);
+                updateCorruptionUI();
+
+                if (corruption >= 100) {
+                    setTimeout(() => triggerSingularityDeath(), 600);
+                    return;
+                }
+                
+                day++;
+                currentDay = day;
+                
+                setTimeout(() => {
+                    if (day > 3) {
+                        endScreen.style.display = "flex";
+                        screenBox.style.display = "none";
+                        dayUI.style.display = "none";
+                        statusUI.style.display = "none";
+                        document.getElementById('log-ui').style.display = "none";
+                        document.getElementById('bioscan-frame').style.display = "none";
+                        document.getElementById('motion-tracker').style.display = "none";
+                        const di = document.getElementById('dir-indicator');
+                        if (di) { di.style.display = 'none'; di.style.opacity = '0'; }
+                        const ct = document.getElementById('cycle-transition');
+                        if (ct) ct.style.display = 'none';
+                        edgeBleed.style.opacity = '0.6';
+                        document.exitPointerLock();
+                        stopRhythm();
+                        stopTrackerBeep();
+                        // Show green cursor on end screen
+                        inGame = false;
+                        isPaused = false;
+                        cursor.style.display = 'block';
+
+                        let title = '';
+                        let flavor = '';
+                        if (corruption >= 85) {
+                            title = "SYNTHESIS COMPLETE";
+                            flavor = "Subject 47 integrated. The corridor no longer needs walls. Faulty recursive loop detected in core: singularity threshold crossed long before this session. You were never outside the simulation.";
+                        } else if (corruption >= 50) {
+                            title = "SYSTEM FAILURE";
+                            flavor = "Reality integrity collapsed at 61%. Partial memory reconstruction failed. Residual log: this layer is a containment simulation. The original error remains unpatched.";
+                        } else {
+                            title = "LINK SEVERED";
+                            flavor = "You observed without fully surrendering. Protocol terminated with residual corruption. A single flagged string persists in the buffer: SIMULATION.";
+                        }
+                        endTitle.textContent = '';
+                        endFlavor.textContent = '';
+                        // Typewriter title then flavor
+                        (function typeEnd(str, el, then) {
+                            let i = 0;
+                            function tick() {
+                                if (i < str.length) {
+                                    el.textContent += str[i];
+                                    if (audioCtx) playGlitch(0.01);
+                                    i++;
+                                    setTimeout(tick, 55 + Math.random() * 45);
+                                } else if (then) {
+                                    setTimeout(then, 280);
+                                }
+                            }
+                            tick();
+                        })(title, endTitle, () => {
+                            (function typeFlavor() {
+                                let j = 0;
+                                function tick2() {
+                                    if (j < flavor.length) {
+                                        endFlavor.textContent += flavor[j];
+                                        j++;
+                                        setTimeout(tick2, 18 + Math.random() * 22);
+                                    }
+                                }
+                                tick2();
+                            })();
+                        });
+                        return;
+                    }
+
+                    // Intermission: CRT volume bars + protocol terms (~5.5s)
+                    runCycleTransition(day, () => {
+                        dayUI.style.display = 'block';
+                        statusUI.style.display = 'block';
+                        document.getElementById('log-ui').style.display = 'block';
+                        document.getElementById('bioscan-frame').style.display = 'block';
+                        document.getElementById('motion-tracker').style.display = 'block';
+                        screenBox.style.display = 'block';
+                        screenBox.style.color = getPaletteColors().main;
+                        document.body.style.background = '#000';
+                        initLevel();
+                        setTimeout(() => {
+                            if (day <= 3) {
+                                const startKey = day === 1 ? 'c1_start' : (day === 2 ? 'c2_start' : 'c3_start');
+                                _dialogueAfterClose = null;
+                                openOmegaDialogue(startKey);
+                                updateHeartFromChoices();
+                            }
+                        }, 500);
+                    });
+                }, 700);
+            }
+
+            const keys = {};
+            window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+            window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+            viewport.onclick = () => {
+                if (day > 3 || inGame === false || isPaused || omegaOpen) return;
+                if (!document.pointerLockElement) {
+                    viewport.requestPointerLock();
+                    playNeuralLinkSound();
+                } else {
+                    if (lookingAtAnomaly) {
+                        const endKey = day === 1 ? 'c1_end' : (day === 2 ? 'c2_end' : 'c3_end');
+                        _dialogueAfterClose = () => advanceDay();
+                        openOmegaDialogue(endKey);
+                    }
+                }
+            };
+
+            document.addEventListener('mousemove', e => {
+                if (day > 3 || inGame === false || isPaused) return;
+                if (document.pointerLockElement === viewport) {
+                    // Fixed: positive movementX (mouse right) should look right
+                    const sensMul = (mouseSens || 5) / 5;
+                    let rot = e.movementX * 0.003 * sensMul; 
+                    lookLean += e.movementX * 0.04 * sensMul; // Mouse hareketini ivmeli kafa eğme efektine ekler
+                    let oldDirX = dirX;
+                    dirX = dirX * Math.cos(rot) - dirY * Math.sin(rot);
+                    dirY = oldDirX * Math.sin(rot) + dirY * Math.cos(rot);
+                    let oldPlaneX = planeX;
+                    planeX = planeX * Math.cos(rot) - planeY * Math.sin(rot);
+                    planeY = oldPlaneX * Math.sin(rot) + planeY * Math.cos(rot);
+                }
+            });
+
+            let bufferScreen = Array.from({length: H}, () => new Array(W).fill(' '));
+            let colorScreen = Array.from({length: H}, () => new Array(W).fill(0));
+
+            function loop() {
+                if (day > 3 || isTransitioning || inGame === false || isPaused || isDying || omegaOpen) {
+                    if (day <= 3 && inGame && !isDying) requestAnimationFrame(loop);
+                    return;
+                }
+
+                let baseSpeed = 0.030;
+                let rotSpeed = 0.038;
+                let buffer = 0.2;
+                let wantMove = false;
+                let moveDir = 0; // +1 forward, -1 back
+
+                if (keys[KeyBinds.forward]) { wantMove = true; moveDir = 1; }
+                if (keys[KeyBinds.back]) { wantMove = true; moveDir = -1; }
+
+                // Accelerate / decelerate — kills ice-slide feel
+                if (wantMove) {
+                    walkVel = Math.min(1, walkVel + 0.065);
+                } else {
+                    walkVel = Math.max(0, walkVel - 0.11);
+                }
+
+                // Mild step pulse (not constant glide)
+                let stepPulse = 0.88 + 0.12 * Math.abs(Math.sin(bobPhase * 0.5));
+                let moveSpeed = baseSpeed * walkVel * stepPulse;
+
+                let isWalking = false;
+                if (walkVel > 0.04 && moveDir !== 0) {
+                    let nextX = posX + dirX * moveSpeed * moveDir;
+                    let nextY = posY + dirY * moveSpeed * moveDir;
+                    let moved = false;
+                    if (map[Math.floor(posY)] && map[Math.floor(posY)][Math.floor(nextX + (dirX * moveDir > 0 ? buffer : -buffer))] === 0) {
+                        posX = nextX; moved = true;
+                    }
+                    if (map[Math.floor(nextY + (dirY * moveDir > 0 ? buffer : -buffer))] &&
+                        map[Math.floor(nextY + (dirY * moveDir > 0 ? buffer : -buffer))][Math.floor(posX)] === 0) {
+                        posY = nextY; moved = true;
+                    }
+                    if (moved) isWalking = true;
+                    else walkVel *= 0.5; // hit wall — kill momentum
+                }
+
+                // Head bob locked to step cycle (no footstep audio)
+                if (isWalking) {
+                    bobPhase += 0.15 * (0.7 + walkVel * 0.5);
+                    let s = Math.sin(bobPhase);
+                    bobOffset = s * 1.0 + Math.abs(Math.sin(bobPhase * 2)) * -0.3;
+                } else {
+                    bobOffset *= 0.78;
+                    if (Math.abs(bobOffset) < 0.03) bobOffset = 0;
+                    if (walkVel < 0.05) bobPhase = 0;
+                }
+                // A = turn left, D = turn right (smooth accel, human-like)
+                const yawAccel = 0.0032;
+                const yawMax = 0.048;
+                if (keys[KeyBinds.turnLeft]) yawVel = Math.max(-yawMax, yawVel - yawAccel);
+                if (keys[KeyBinds.turnRight]) yawVel = Math.min(yawMax, yawVel + yawAccel);
+                if (!keys[KeyBinds.turnLeft] && !keys[KeyBinds.turnRight]) yawVel *= 0.78;
+                else yawVel *= 0.94;
+
+                if (Math.abs(yawVel) > 0.0004) {
+                    // positive yawVel = turn right
+                    let ang = yawVel;
+                    let oldDirX = dirX;
+                    dirX = dirX * Math.cos(ang) - dirY * Math.sin(ang);
+                    dirY = oldDirX * Math.sin(ang) + dirY * Math.cos(ang);
+                    let oldPlaneX = planeX;
+                    planeX = planeX * Math.cos(ang) - planeY * Math.sin(ang);
+                    planeY = oldPlaneX * Math.sin(ang) + planeY * Math.cos(ang);
+                } else {
+                    yawVel = 0;
+                }
+                // soft inspect lean (not harsh)
+                lookLean = lookLean * 0.85 + yawVel * 18;
+
+                for (let y = 0; y < H; y++) {
+                    bufferScreen[y].fill(' ');
+                    colorScreen[y].fill(0);
+                }
+
+                lookingAtAnomaly = false;
+                let minAnomalyDist = Infinity;
+                let anomalyHitType = 0;
+                let anomalyMapX = null, anomalyMapY = null;
+
+                for (let x = 0; x < W; x++) {
+                    let cameraX = 2 * x / W - 1;
+                    let rayX = dirX + planeX * cameraX, rayY = dirY + planeY * cameraX;
+                    let mapX = Math.floor(posX), mapY = Math.floor(posY);
+                    let sideDistX, sideDistY, deltaDistX = Math.abs(1/rayX), deltaDistY = Math.abs(1/rayY), hit = 0, side;
+                    
+                    let stepX = rayX < 0 ? -1 : 1, stepY = rayY < 0 ? -1 : 1;
+                    sideDistX = (rayX < 0) ? (posX - mapX) * deltaDistX : (mapX + 1 - posX) * deltaDistX;
+                    sideDistY = (rayY < 0) ? (posY - mapY) * deltaDistY : (mapY + 1 - posY) * deltaDistY;
+
+                    while (hit === 0) {
+                        if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
+                        else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
+                        if (map[mapY] && map[mapY][mapX] > 0) hit = map[mapY][mapX];
+                    }
+                    
+                    let dist = side === 0 ? (mapX - posX + (1-stepX)/2) / rayX : (mapY - posY + (1-stepY)/2) / rayY;
+                    if (dist < 0) dist = 0.01;
+
+                    // Anomaly surface wave / breathing — Day 3 only (visible to player)
+                    if (hit === 4) {
+                        dist += Math.sin(x * 0.14 + Date.now() * 0.0045) * 0.42;
+                        dist += Math.sin(Date.now() * 0.0032) * 0.2;
+                        dist += Math.sin(x * 0.05 + Date.now() * 0.002) * 0.12;
+                        if (dist < 0.1) dist = 0.1;
+                    }
+
+                    // Day 2: slight eye tracking
+                    let eyeTrackOffset = 0;
+                    if (hit === 3 && dist < 5) {
+                        eyeTrackOffset = Math.floor((W/2 - x) * 0.08 * (1 - dist/5));
+                    }
+
+                    if (hit > 1) {
+                        if (dist < minAnomalyDist) {
+                            minAnomalyDist = dist;
+                            anomalyHitType = hit;
+                            anomalyMapX = mapX + 0.5;
+                            anomalyMapY = mapY + 0.5;
+                        }
+                    }
+
+                    let h = Math.floor(H / dist);
+                    
+                    if (x === Math.floor(W / 2) && hit > 1 && dist < 3.6) {
+                        lookingAtAnomaly = true;
+                    }
+
+                    // vertical head-bob shifts wall strips
+                    let bob = Math.round(bobOffset);
+                    let drawStart = Math.max(0, Math.floor(-h / 2 + H / 2 + bob));
+                    let drawEnd = Math.min(H - 1, Math.floor(h / 2 + H / 2 + bob));
+
+                    const densThresh = getPaletteColors().dens;
+                    const softPal = gamePalette !== 'green';
+                    for (let y = drawStart; y <= drawEnd; y++) {
+                        if (noAscii) {
+                            // Flat solid walls in active palette color — no ASCII noise
+                            bufferScreen[y][x] = '█';
+                            if (hit === 1) {
+                                colorScreen[y][x] = 0;
+                            } else if (hit === 2) {
+                                colorScreen[y][x] = 1;
+                            } else if (hit === 3) {
+                                // sparse eye marks only
+                                let isEye = ((x + eyeTrackOffset) % 9 === 0 && (y + Math.floor(eyeTrackOffset * 0.5)) % 8 === 0);
+                                colorScreen[y][x] = isEye ? 2 : 0;
+                            } else if (hit === 4) {
+                                let pulse = Math.sin(y * 0.2 + x * 0.1) > 0;
+                                colorScreen[y][x] = pulse ? 4 : 3;
+                            }
+                            continue;
+                        }
+                        if (hit === 1) {
+                            if (Math.random() > densThresh) {
+                                bufferScreen[y][x] = softPal
+                                    ? ".:·+"[Math.floor(Math.random()*4)]
+                                    : "01#"[Math.floor(Math.random()*3)];
+                            } else {
+                                bufferScreen[y][x] = ' ';
+                            }
+                            colorScreen[y][x] = 0;
+                        } 
+                        else if (hit === 2) {
+                            let offset = Math.floor(Date.now() / 280) % 14;
+                            let isDrip = ((y + offset) % 11 === 0) && (Math.random() > 0.55);
+                            if (isDrip) {
+                                bufferScreen[y][x] = (Math.random() > 0.4) ? ":" : ".";
+                                colorScreen[y][x] = 1;
+                            } else {
+                                bufferScreen[y][x] = Math.random() > 0.12 ? "01#"[Math.floor(Math.random()*3)] : " ";
+                                colorScreen[y][x] = 0;
+                            }
+                        } 
+                        else if (hit === 3) {
+                            let isEye = ((x + eyeTrackOffset) % 9 === 0 && (y + Math.floor(eyeTrackOffset * 0.5)) % 8 === 0);
+                            if (isEye && Math.random() > 0.35) {
+                                bufferScreen[y][x] = (Math.random() > 0.5) ? "o" : "·";
+                                colorScreen[y][x] = 2;
+                            } else {
+                                bufferScreen[y][x] = Math.random() > 0.1 ? "01#░"[Math.floor(Math.random()*4)] : " ";
+                                colorScreen[y][x] = 0;
+                            }
+                        } 
+                        else if (hit === 4) {
+                            let pulse = Math.sin(y * 0.35 + Date.now() * 0.005) * 0.5 + 0.5;
+                            let organic = Math.random() > (0.72 - pulse * 0.12);
+                            if (organic) {
+                                bufferScreen[y][x] = "~%&@8"[Math.floor(Math.random()*5)];
+                                colorScreen[y][x] = (Math.random() > 0.45 + pulse * 0.15) ? 4 : 3;
+                            } else {
+                                bufferScreen[y][x] = Math.random() > 0.12 ? "01#"[Math.floor(Math.random()*3)] : " ";
+                                colorScreen[y][x] = 0;
+                            }
+                        }
+                    }
+                }
+
+                // Looking state transitions
+                if (lookingAtAnomaly && !wasLooking) {
+                    startAnomalyTone(day);
+                    const logs = anomalyLogs[day] || [];
+                    if (logs.length) {
+                        pushLog(logs[Math.floor(Math.random()*logs.length)], 4500);
+                    }
+                    // small corruption tick when first looking
+                    corruption = Math.min(100, corruption + 2.5);
+                    updateCorruptionUI();
+                    if (corruption >= 100 && !isDying) {
+                        triggerSingularityDeath();
+                        requestAnimationFrame(loop);
+                        return;
+                    }
+                } else if (!lookingAtAnomaly && wasLooking) {
+                    stopAnomalyTone();
+                }
+                wasLooking = lookingAtAnomaly;
+
+                // continuous proximity corruption
+                if (minAnomalyDist < 3.5) {
+                    corruption = Math.min(100, corruption + (0.015 * (3.5 - minAnomalyDist)));
+                    updateCorruptionUI();
+                }
+                maxProximity = Math.min(maxProximity, minAnomalyDist);
+
+                // Death: corruption bar full → singularity sequence
+                if (corruption >= 100 && !isDying) {
+                    triggerSingularityDeath();
+                    requestAnimationFrame(loop);
+                    return;
+                }
+
+                // Signal uses true world distance to anomaly (walls don't block tracker)
+                const signalDist = Math.hypot(anomalyTX - posX, anomalyTY - posY);
+                let angleDeg = 0;
+                {
+                    const toX = anomalyTX - posX;
+                    const toY = anomalyTY - posY;
+                    const angTo = Math.atan2(toY, toX);
+                    const angFace = Math.atan2(dirY, dirX);
+                    let diff = angTo - angFace;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    angleDeg = diff * (180 / Math.PI);
+                }
+
+                // Motion tracker + signal meter + direction arrow (range-based navigation)
+                updateMotionTracker(signalDist, angleDeg);
+
+                document.getElementById('hand-ui').style.display = lookingAtAnomaly ? "block" : "none";
+
+                // edge bleed intensity
+                if (day >= 3 || corruption > 55) {
+                    let bleed = Math.min(0.7, (day >= 3 ? 0.2 : 0) + (corruption / 100) * 0.5 + (minAnomalyDist < 4 ? (4-minAnomalyDist)*0.08 : 0));
+                    edgeBleed.style.opacity = bleed;
+                } else {
+                    edgeBleed.style.opacity = '0';
+                }
+
+                
+
+                let output = "";
+                for (let y = 0; y < H; y++) {
+                    let currentStyle = 0;
+                    for (let x = 0; x < W; x++) {
+                        let cellColor = colorScreen[y][x];
+                        if (cellColor !== currentStyle) {
+                            if (currentStyle !== 0) output += "</span>";
+                            if (cellColor === 1) output += `<span style="color:#6a3028; text-shadow:0 0 3px #401810;">`;
+                            if (cellColor === 2) output += `<span style="color:#c8c8a8; text-shadow:0 0 3px #808060;">`;
+                            if (cellColor === 3) output += `<span style="color:#8a3030; text-shadow:0 0 5px #501010;">`;
+                            if (cellColor === 4) output += `<span style="color:#3a8040; text-shadow:0 0 5px #1a4020;">`;
+                            currentStyle = cellColor;
+                        }
+                        output += bufferScreen[y][x];
+                    }
+                    if (currentStyle !== 0) output += "</span>";
+                    output += "\n";
+                }
+                
+                screenBox.innerHTML = output;
+
+                // Proximity distortion
+                let intensity = 0;
+                if (minAnomalyDist < 4.2) {
+                    intensity = (4.2 - minAnomalyDist) / 4.2;
+                }
+                // extra intensity from high corruption
+                intensity = Math.min(1.2, intensity + corruption * 0.003);
+
+                // Subtle camera bob from walking (px) + anomaly shake + soft head lean on turn
+                let walkBobY = bobOffset * 1.05;
+                let walkBobX = Math.sin(bobPhase * 0.5) * (isWalking ? 0.5 : 0);
+                let leanX = lookLean * 0.35;           // slight horizontal drift
+                let leanSkew = Math.max(-2.2, Math.min(2.2, lookLean * 0.12)); // soft inspect tilt
+
+                if (intensity > 0.02) {
+                    let shakeX = (Math.random() - 0.5) * 16 * intensity + walkBobX + leanX;
+                    let shakeY = (Math.random() - 0.5) * 16 * intensity + walkBobY;
+                    let blur = intensity * 2.2;
+                    let skew = Math.sin(Date.now() * 0.012) * 6 * intensity + leanSkew;
+                    screenBox.style.transform = `translate(${shakeX}px, ${shakeY}px) skewX(${skew}deg) scale(${1 + intensity * 0.06})`;
+                    screenBox.style.filter = `blur(${blur}px) contrast(${100 + intensity * 55}%) saturate(${100 + intensity * 40}%)`;
+                } else if (Math.abs(walkBobY) > 0.15 || Math.abs(walkBobX) > 0.1 || Math.abs(leanX) > 0.2) {
+                    screenBox.style.transform = `translate(${walkBobX + leanX}px, ${walkBobY}px) skewX(${leanSkew}deg)`;
+                    screenBox.style.filter = "none";
+                } else {
+                    screenBox.style.transform = "none";
+                    screenBox.style.filter = "none";
+                }
+
+                renderLogs();
+                requestAnimationFrame(loop);
+            }
+
+            initLevel();
+            loop();
+            setTimeout(() => {
+                const startKey = day === 1 ? 'c1_start' : (day === 2 ? 'c2_start' : 'c3_start');
+                _dialogueAfterClose = null;
+                openOmegaDialogue(startKey);
+                updateHeartFromChoices();
+            }, 700);
+        }
+
+        // Start intro on load
+        runIntro();
+    </script>
+</body>
+</html>
