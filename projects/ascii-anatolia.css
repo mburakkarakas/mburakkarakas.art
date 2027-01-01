@@ -59,7 +59,7 @@ body.aa-modal-open {
     height: auto;
     max-height: none;
     object-fit: contain;
-    transform: scale(2.15);
+    transform: scale(2.55);
     transform-origin: center;
     opacity: 0.9;
     filter: drop-shadow(0 0 0 rgba(204, 0, 0, 0));
@@ -900,7 +900,7 @@ body.aa-modal-open {
     }
 
     .aa-showcase-logo {
-        transform: scale(1.65);
+        transform: scale(1.9);
         transform-origin: center;
     }
 
@@ -1035,7 +1035,7 @@ body.aa-modal-open {
     }
 
     .aa-showcase-logo {
-        transform: scale(1.65);
+        transform: scale(1.9);
         transform-origin: center;
     }
 
