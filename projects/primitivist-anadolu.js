@@ -85,6 +85,7 @@
         });
     }
 
+    const modalTopbar = modalEl.querySelector('.pa-modal-topbar');
     const backBtn = document.getElementById('pa-back-btn');
     const closeBtn = document.getElementById('pa-close-btn');
     const metaEl = document.getElementById('pa-topbar-meta');
@@ -464,6 +465,54 @@
         }
     }
 
+    // Ortak header-hidden mekanizması (index/about/contact ile birebir eşik ve sınıf)
+    let isModalTopbarHidden = false;
+    let modalTopbarRaf = false;
+
+    function syncModalTopbarVisibility() {
+        modalTopbarRaf = false;
+        if (!modalTopbar) return;
+
+        if (!state.open || state.view !== 'gallery' || !galleryView || galleryView.scrollTop <= 4) {
+            if (isModalTopbarHidden) {
+                modalTopbar.classList.remove('header-hidden');
+                isModalTopbarHidden = false;
+            }
+            return;
+        }
+
+        const topbarH = modalTopbar.offsetHeight || 64;
+        const thresholdY = topbarH + (isModalTopbarHidden ? 34 : 20);
+
+        const cards = galleryView.querySelectorAll('.pa-cover-card');
+        let overlapsContent = false;
+        for (let i = 0; i < cards.length; i++) {
+            const rect = cards[i].getBoundingClientRect();
+            if (rect.height === 0) continue;
+            if (rect.top < thresholdY && rect.bottom > 4) {
+                overlapsContent = true;
+                break;
+            }
+        }
+
+        if (overlapsContent && !isModalTopbarHidden) {
+            modalTopbar.classList.add('header-hidden');
+            isModalTopbarHidden = true;
+        } else if (!overlapsContent && isModalTopbarHidden) {
+            modalTopbar.classList.remove('header-hidden');
+            isModalTopbarHidden = false;
+        }
+    }
+
+    if (galleryView) {
+        galleryView.addEventListener('scroll', function () {
+            if (!modalTopbarRaf) {
+                modalTopbarRaf = true;
+                requestAnimationFrame(syncModalTopbarVisibility);
+            }
+        }, { passive: true });
+    }
+
     function openSeriesModal(skipUrlUpdate) {
         openModalShell();
         resetVideo(false);
@@ -473,9 +522,11 @@
         state.media = 'artwork';
 
         galleryView.hidden = false;
+        galleryView.scrollTop = 0;
         detailView.hidden = true;
         slideTrack.classList.remove('is-timelapse');
         updateArrowsAndMeta();
+        syncModalTopbarVisibility();
         triggerGalleryStagger();
 
         if (!skipUrlUpdate) {
@@ -503,6 +554,7 @@
 
         galleryView.hidden = true;
         detailView.hidden = false;
+        syncModalTopbarVisibility();
 
         // Asıl eser görselini yükle (kırpılmasız, orijinal oranında)
         const artworkUrl = safeUrl(item.artwork);
@@ -588,6 +640,7 @@
         modalEl.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('pa-modal-open');
         document.body.classList.remove('pa-video-hover');
+        syncModalTopbarVisibility();
         updateUrl(PA_PROJECTS_URL);
 
         if (typeof window.checkHeaderOverlap === 'function') {

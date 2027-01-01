@@ -179,6 +179,20 @@ body.pa-modal-open {
     width: 100%;
     position: relative;
     z-index: 5;
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0px);
+    will-change: transform, opacity, filter;
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.5s ease;
+}
+
+.pa-modal-topbar.header-hidden {
+    transform: translateY(-115%);
+    opacity: 0;
+    filter: blur(6px);
+    pointer-events: none;
 }
 
 .pa-topbar-left {
