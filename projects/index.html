@@ -485,9 +485,14 @@
                 <div class="pa-viewport-mask">
                     <div id="pa-slide-track" class="pa-slide-track">
                         <div class="pa-slide pa-slide-artwork">
-                            <div class="pa-artwork-frame">
+                            <div id="pa-artwork-frame" class="pa-artwork-frame">
                                 <div id="pa-artwork-spinner" class="pa-loading-spinner" hidden></div>
                                 <img id="pa-artwork-img" class="pa-artwork-img" src="" alt="" draggable="false">
+                            </div>
+                            <div class="pa-zoom-controls" aria-label="Görsel yakınlaştırma kontrolleri">
+                                <button type="button" id="pa-zoom-out" class="pa-zoom-btn" aria-label="Uzaklaştır" disabled>−</button>
+                                <button type="button" id="pa-zoom-reset" class="pa-zoom-btn pa-zoom-reset" aria-label="Yakınlaştırmayı sıfırla">1.0×</button>
+                                <button type="button" id="pa-zoom-in" class="pa-zoom-btn" aria-label="Yakınlaştır">+</button>
                             </div>
                         </div>
                         <div class="pa-slide pa-slide-video">

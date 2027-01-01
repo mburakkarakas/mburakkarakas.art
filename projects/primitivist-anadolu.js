@@ -66,8 +66,12 @@
     const galleryGrid = document.getElementById('pa-gallery-grid');
     const detailView = document.getElementById('pa-detail-view');
     const slideTrack = document.getElementById('pa-slide-track');
+    const artworkFrame = document.getElementById('pa-artwork-frame');
     const artworkImg = document.getElementById('pa-artwork-img');
     const artworkSpinner = document.getElementById('pa-artwork-spinner');
+    const zoomOutBtn = document.getElementById('pa-zoom-out');
+    const zoomResetBtn = document.getElementById('pa-zoom-reset');
+    const zoomInBtn = document.getElementById('pa-zoom-in');
     const arrowPrev = document.getElementById('pa-arrow-prev');
     const arrowNext = document.getElementById('pa-arrow-next');
 
@@ -94,6 +98,126 @@
         lastVolume: 1,
         isSeeking: false
     };
+
+    const MIN_ZOOM = 1;
+    const MAX_ZOOM = 3.5;
+    const STEP_ZOOM = 0.5;
+    const TOGGLE_ZOOM = 2.2;
+
+    const zoom = {
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        pointers: new Map(),
+        isDragging: false,
+        dragMoved: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragOriginTx: 0,
+        dragOriginTy: 0,
+        startedOnImg: false,
+        pinchStartDist: 0,
+        pinchStartScale: 1,
+        pinchLastMidX: 0,
+        pinchLastMidY: 0,
+        lastTapTime: 0,
+        lastTapX: 0,
+        lastTapY: 0,
+        suppressCloseUntil: 0
+    };
+
+    function clampZoomPan(tx, ty, scale) {
+        if (!artworkFrame || !artworkImg || scale <= MIN_ZOOM + 0.001) {
+            return { tx: 0, ty: 0 };
+        }
+        const baseW = artworkImg.offsetWidth || 0;
+        const baseH = artworkImg.offsetHeight || 0;
+        const frameW = artworkFrame.clientWidth || 0;
+        const frameH = artworkFrame.clientHeight || 0;
+        const maxX = Math.max(0, (baseW * scale - frameW) / 2);
+        const maxY = Math.max(0, (baseH * scale - frameH) / 2);
+        return {
+            tx: Math.min(maxX, Math.max(-maxX, tx)),
+            ty: Math.min(maxY, Math.max(-maxY, ty))
+        };
+    }
+
+    function updateZoomUI() {
+        const isZoomed = zoom.scale > MIN_ZOOM + 0.01;
+        if (artworkFrame) {
+            artworkFrame.classList.toggle('is-zoomed', isZoomed);
+            artworkFrame.classList.toggle('is-dragging', zoom.isDragging);
+        }
+        if (zoomResetBtn) {
+            zoomResetBtn.textContent = zoom.scale.toFixed(1) + '×';
+            zoomResetBtn.classList.toggle('is-active', isZoomed);
+        }
+        if (zoomOutBtn) {
+            zoomOutBtn.disabled = zoom.scale <= MIN_ZOOM + 0.01;
+        }
+        if (zoomInBtn) {
+            zoomInBtn.disabled = zoom.scale >= MAX_ZOOM - 0.01;
+        }
+        if (!isZoomed) {
+            document.body.classList.remove('pa-zoom-hover');
+        }
+    }
+
+    function renderZoom(instant) {
+        if (!artworkImg) return;
+        if (instant) {
+            artworkImg.classList.add('is-interacting');
+        } else {
+            artworkImg.classList.remove('is-interacting');
+        }
+        artworkImg.style.transform = `translate3d(${zoom.tx.toFixed(2)}px, ${zoom.ty.toFixed(2)}px, 0) scale(${zoom.scale.toFixed(4)})`;
+        updateZoomUI();
+    }
+
+    function setZoom(nextScale, focalClientX, focalClientY, instant) {
+        const clampedScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, nextScale));
+        if (clampedScale <= MIN_ZOOM + 0.01) {
+            zoom.scale = MIN_ZOOM;
+            zoom.tx = 0;
+            zoom.ty = 0;
+            renderZoom(instant);
+            return;
+        }
+
+        let nextTx = zoom.tx;
+        let nextTy = zoom.ty;
+
+        if (artworkFrame && typeof focalClientX === 'number' && typeof focalClientY === 'number') {
+            const rect = artworkFrame.getBoundingClientRect();
+            const px = focalClientX - (rect.left + rect.width / 2);
+            const py = focalClientY - (rect.top + rect.height / 2);
+            const imgX = (px - zoom.tx) / zoom.scale;
+            const imgY = (py - zoom.ty) / zoom.scale;
+            nextTx = px - imgX * clampedScale;
+            nextTy = py - imgY * clampedScale;
+        } else {
+            const ratio = clampedScale / zoom.scale;
+            nextTx = zoom.tx * ratio;
+            nextTy = zoom.ty * ratio;
+        }
+
+        const clamped = clampZoomPan(nextTx, nextTy, clampedScale);
+        zoom.scale = clampedScale;
+        zoom.tx = clamped.tx;
+        zoom.ty = clamped.ty;
+        renderZoom(instant);
+    }
+
+    function resetZoom(instant) {
+        zoom.scale = MIN_ZOOM;
+        zoom.tx = 0;
+        zoom.ty = 0;
+        zoom.isDragging = false;
+        zoom.dragMoved = false;
+        zoom.pointers.clear();
+        document.body.classList.remove('pa-zoom-hover');
+        renderZoom(instant);
+    }
 
     function safeUrl(path) {
         return path ? encodeURI(path) : '';
@@ -317,6 +441,7 @@
     function openSeriesModal(skipUrlUpdate) {
         openModalShell();
         resetVideo(false);
+        resetZoom(true);
         state.view = 'gallery';
         state.currentArtwork = null;
         state.media = 'artwork';
@@ -344,6 +469,7 @@
 
         openModalShell();
         resetVideo(true);
+        resetZoom(true);
 
         state.view = 'detail';
         state.currentArtwork = item;
@@ -404,6 +530,7 @@
         if (state.media === 'timelapse') return;
 
         state.media = 'timelapse';
+        resetZoom(true);
         ensureVideoLoaded(item);
         slideTrack.classList.add('is-timelapse');
         updateArrowsAndMeta();
@@ -425,6 +552,7 @@
     function closeModal() {
         if (!state.open) return;
         resetVideo(false);
+        resetZoom(true);
         state.open = false;
         state.view = 'gallery';
         state.currentArtwork = null;
@@ -459,17 +587,220 @@
 
     closeBtn.addEventListener('click', closeModal);
 
+    // Kutusuz 3D giriş alanında masaüstü fare derinlik eğimi (3D Archive dili)
+    const paFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    triggerEl.addEventListener('mousemove', function (e) {
+        if (!paFinePointer.matches) return;
+        const rect = triggerEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        triggerEl.style.setProperty('--pa-tilt-y', (nx * 14).toFixed(2) + 'deg');
+        triggerEl.style.setProperty('--pa-tilt-x', (-ny * 10).toFixed(2) + 'deg');
+    });
+
+    triggerEl.addEventListener('mouseleave', function () {
+        triggerEl.style.setProperty('--pa-tilt-x', '0deg');
+        triggerEl.style.setProperty('--pa-tilt-y', '0deg');
+    });
+
     // Koyu arka planın dış alanına tıklayınca kapat
     modalEl.addEventListener('click', function (e) {
+        if (Date.now() < zoom.suppressCloseUntil) return;
         if (e.target === modalEl) {
             closeModal();
             return;
         }
         if (
             e.target.closest('#pa-modal-body') &&
-            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-video-player, .pa-slide-arrow')
+            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-zoom-controls, .pa-video-player, .pa-slide-arrow')
         ) {
             closeModal();
+        }
+    });
+
+    // --- ESER ZOOM & PAN KONTROLLERİ (1x - 3.5x) ---
+    if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setZoom(zoom.scale + STEP_ZOOM, null, null, false);
+        });
+    }
+
+    if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setZoom(zoom.scale - STEP_ZOOM, null, null, false);
+        });
+    }
+
+    if (zoomResetBtn) {
+        zoomResetBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            resetZoom(false);
+        });
+    }
+
+    if (artworkFrame) {
+        artworkFrame.addEventListener('mouseenter', function () {
+            if (zoom.scale > MIN_ZOOM + 0.01) {
+                document.body.classList.add('pa-zoom-hover');
+            }
+        });
+
+        artworkFrame.addEventListener('mouseleave', function () {
+            document.body.classList.remove('pa-zoom-hover');
+        });
+
+        // Fare tekerleği ile imleç odaklı akıcı yakınlaştırma
+        artworkFrame.addEventListener('wheel', function (e) {
+            if (!state.open || state.view !== 'detail' || state.media !== 'artwork') return;
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+            setZoom(zoom.scale * factor, e.clientX, e.clientY, true);
+            if (zoom.scale > MIN_ZOOM + 0.01) {
+                document.body.classList.add('pa-zoom-hover');
+            }
+        }, { passive: false });
+
+        // Tek parmak/fare sürükleme (pan), tıklama ile yakınlaştırma, çift dokunma & iki parmak pinch
+        artworkFrame.addEventListener('pointerdown', function (e) {
+            if (!state.open || state.view !== 'detail' || state.media !== 'artwork') return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (!e.target.closest('#pa-artwork-img') && zoom.scale <= MIN_ZOOM + 0.01) return;
+
+            zoom.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+            if (artworkFrame.setPointerCapture) {
+                try { artworkFrame.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+
+            if (zoom.pointers.size === 2) {
+                const pts = Array.from(zoom.pointers.values());
+                zoom.isDragging = false;
+                zoom.dragMoved = true;
+                zoom.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                zoom.pinchStartScale = zoom.scale;
+                zoom.pinchLastMidX = (pts[0].x + pts[1].x) / 2;
+                zoom.pinchLastMidY = (pts[0].y + pts[1].y) / 2;
+                zoom.suppressCloseUntil = Date.now() + 350;
+            } else if (zoom.pointers.size === 1) {
+                zoom.startedOnImg = Boolean(e.target.closest('#pa-artwork-img'));
+                zoom.dragStartX = e.clientX;
+                zoom.dragStartY = e.clientY;
+                zoom.dragOriginTx = zoom.tx;
+                zoom.dragOriginTy = zoom.ty;
+                zoom.dragMoved = false;
+                zoom.isDragging = zoom.scale > MIN_ZOOM + 0.01;
+                updateZoomUI();
+            }
+        });
+
+        artworkFrame.addEventListener('pointermove', function (e) {
+            if (!zoom.pointers.has(e.pointerId)) return;
+            zoom.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+
+            if (zoom.pointers.size === 2) {
+                const pts = Array.from(zoom.pointers.values());
+                const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                const midX = (pts[0].x + pts[1].x) / 2;
+                const midY = (pts[0].y + pts[1].y) / 2;
+
+                const targetScale = zoom.pinchStartScale * (dist / zoom.pinchStartDist);
+                zoom.tx += midX - zoom.pinchLastMidX;
+                zoom.ty += midY - zoom.pinchLastMidY;
+                zoom.pinchLastMidX = midX;
+                zoom.pinchLastMidY = midY;
+                zoom.suppressCloseUntil = Date.now() + 350;
+                setZoom(targetScale, midX, midY, true);
+                return;
+            }
+
+            if (zoom.pointers.size === 1 && zoom.scale > MIN_ZOOM + 0.01) {
+                const dx = e.clientX - zoom.dragStartX;
+                const dy = e.clientY - zoom.dragStartY;
+                if (Math.hypot(dx, dy) >= 6) {
+                    zoom.dragMoved = true;
+                    zoom.isDragging = true;
+                    zoom.suppressCloseUntil = Date.now() + 300;
+                }
+                if (zoom.isDragging) {
+                    const clamped = clampZoomPan(zoom.dragOriginTx + dx, zoom.dragOriginTy + dy, zoom.scale);
+                    zoom.tx = clamped.tx;
+                    zoom.ty = clamped.ty;
+                    renderZoom(true);
+                }
+            }
+        });
+
+        function handlePointerEnd(e) {
+            const hadPointer = zoom.pointers.has(e.pointerId);
+            const wasSingle = zoom.pointers.size === 1;
+            const wasMoved = zoom.dragMoved;
+            zoom.pointers.delete(e.pointerId);
+
+            if (artworkFrame.releasePointerCapture) {
+                try { artworkFrame.releasePointerCapture(e.pointerId); } catch (err) {}
+            }
+
+            if (zoom.pointers.size === 1) {
+                const remaining = Array.from(zoom.pointers.values())[0];
+                zoom.dragStartX = remaining.x;
+                zoom.dragStartY = remaining.y;
+                zoom.dragOriginTx = zoom.tx;
+                zoom.dragOriginTy = zoom.ty;
+                zoom.isDragging = zoom.scale > MIN_ZOOM + 0.01;
+                zoom.dragMoved = true;
+                updateZoomUI();
+                return;
+            }
+
+            if (zoom.pointers.size === 0) {
+                zoom.isDragging = false;
+                updateZoomUI();
+            }
+
+            if (!hadPointer || !wasSingle || wasMoved) return;
+            if (!zoom.startedOnImg) return;
+
+            if (e.pointerType === 'mouse') {
+                // Masaüstü: görsele tıklayarak 1x <-> 2.2x geçişi
+                zoom.suppressCloseUntil = Date.now() + 250;
+                if (zoom.scale > MIN_ZOOM + 0.01) {
+                    resetZoom(false);
+                } else {
+                    setZoom(TOGGLE_ZOOM, e.clientX, e.clientY, false);
+                    document.body.classList.add('pa-zoom-hover');
+                }
+            } else if (e.pointerType === 'touch') {
+                // Mobil: çift dokunma ile 1x <-> 2.2x geçişi
+                const now = Date.now();
+                const distTap = Math.hypot(e.clientX - zoom.lastTapX, e.clientY - zoom.lastTapY);
+                if (now - zoom.lastTapTime < 300 && distTap < 30) {
+                    zoom.lastTapTime = 0;
+                    zoom.suppressCloseUntil = now + 300;
+                    if (zoom.scale > MIN_ZOOM + 0.01) {
+                        resetZoom(false);
+                    } else {
+                        setZoom(TOGGLE_ZOOM, e.clientX, e.clientY, false);
+                    }
+                } else {
+                    zoom.lastTapTime = now;
+                    zoom.lastTapX = e.clientX;
+                    zoom.lastTapY = e.clientY;
+                }
+            }
+        }
+
+        artworkFrame.addEventListener('pointerup', handlePointerEnd);
+        artworkFrame.addEventListener('pointercancel', handlePointerEnd);
+    }
+
+    window.addEventListener('resize', function () {
+        if (state.open && state.view === 'detail' && zoom.scale > MIN_ZOOM + 0.01) {
+            const clamped = clampZoomPan(zoom.tx, zoom.ty, zoom.scale);
+            zoom.tx = clamped.tx;
+            zoom.ty = clamped.ty;
+            renderZoom(true);
         }
     });
 
@@ -629,5 +960,6 @@
     updatePlayUI();
     updateVolumeUI();
     updateTimelineUI();
+    updateZoomUI();
     applyInitialDeepLink();
 })();

@@ -8,8 +8,9 @@
     --pa-red-hover: #e51919;
 }
 
-/* Video oynatıcı üzerindeyken özel yeşil imleci gizle (hassas timeline sürükleme için) */
-body.pa-video-hover .mbk-jelly-cursor {
+/* Video oynatıcı veya yakınlaştırılmış eser üzerindeyken özel yeşil imleci gizle */
+body.pa-video-hover .mbk-jelly-cursor,
+body.pa-zoom-hover .mbk-jelly-cursor {
     opacity: 0 !important;
 }
 
@@ -17,79 +18,75 @@ body.pa-modal-open {
     overflow: hidden !important;
 }
 
-/* --- 1. /projects VİTRİN KARTI (KESKİN KÖŞE, YÜKSEK KONTRAST, #cc0000 HOVER) --- */
+/* --- 1. /projects KUTUSUZ 3D PRIMITIVIST ANADOLU GİRİŞİ (3D ARCHIVE DİLİ) --- */
 .pa-showcase-section {
     padding-top: 120px;
 }
 
 .pa-showcase-card {
+    --pa-tilt-x: 0deg;
+    --pa-tilt-y: 0deg;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(28px, 4.5vw, 56px);
+    gap: clamp(28px, 4.8vw, 60px);
     width: 100%;
     max-width: 980px;
-    padding: clamp(28px, 4.2vw, 48px) clamp(26px, 4.5vw, 54px);
+    padding: clamp(16px, 2.5vw, 28px) clamp(12px, 2vw, 24px);
     box-sizing: border-box;
     border-radius: 0;
-    background: linear-gradient(135deg, #191919 0%, #101010 100%);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    perspective: 1000px;
+    transform-style: preserve-3d;
     cursor: pointer;
     text-align: left;
     color: #fff;
-    transition: border-color 0.4s ease, background 0.4s ease, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
-.pa-showcase-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 22% 50%, rgba(204, 0, 0, 0.16), transparent 62%);
-    opacity: 0;
-    transition: opacity 0.45s ease;
-    pointer-events: none;
-}
-
-.pa-showcase-card:hover,
 .pa-showcase-card:focus-visible {
-    border-color: var(--pa-red);
-    background: linear-gradient(135deg, #211212 0%, #140b0b 100%);
-    transform: translateY(-3px);
-    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(204, 0, 0, 0.45), 0 0 34px rgba(204, 0, 0, 0.22);
-    outline: none;
-}
-
-.pa-showcase-card:hover::before,
-.pa-showcase-card:focus-visible::before {
-    opacity: 1;
+    outline: 1px solid rgba(204, 0, 0, 0.75);
+    outline-offset: 8px;
 }
 
 .pa-showcase-logo-wrap {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
+    transform-style: preserve-3d;
 }
 
+/* 3D Archive (.real-3d-text) ile birebir derinlik katmanları & açı */
 .pa-showcase-logo {
     display: block;
-    width: clamp(210px, 28vw, 330px);
+    width: clamp(220px, 29vw, 350px);
     max-width: 100%;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.9));
-    transition: transform 0.45s ease, filter 0.45s ease;
+    transform: perspective(650px) rotateY(-12deg) rotateX(5deg) translateZ(24px);
+    filter: drop-shadow(1px 1px 0 #550000)
+            drop-shadow(2px 2px 0 #550000)
+            drop-shadow(3px 3px 0 #550000)
+            drop-shadow(4px 4px 0 #550000)
+            drop-shadow(0 16px 28px rgba(0, 0, 0, 0.92));
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                filter 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    will-change: transform, filter;
 }
 
 .pa-showcase-card:hover .pa-showcase-logo,
 .pa-showcase-card:focus-visible .pa-showcase-logo {
-    transform: scale(1.025);
-    filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.95));
+    transform: perspective(650px) rotateX(var(--pa-tilt-x, 0deg)) rotateY(var(--pa-tilt-y, 0deg)) translateZ(42px) scale(1.05);
+    filter: drop-shadow(0 0 16px rgba(204, 0, 0, 0.85))
+            drop-shadow(0 18px 34px rgba(0, 0, 0, 0.95));
 }
 
 .pa-showcase-desc-wrap {
@@ -100,17 +97,39 @@ body.pa-modal-open {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    transform-style: preserve-3d;
 }
 
+/* 3D Archive (.styled-title) ile uyumlu zemin ayrımı ve öne eğilen 3D hover */
 .pa-showcase-desc {
     margin: 0;
     font-family: 'Rajdhani', sans-serif;
-    font-size: clamp(1.06rem, 1.45vw, 1.34rem);
+    font-size: clamp(1.08rem, 1.5vw, 1.36rem);
     font-weight: 500;
     line-height: 1.62;
-    color: #f2f2f2;
+    color: #f4f4f4;
     max-width: 52ch;
     letter-spacing: 0.015em;
+    transform-origin: center;
+    transform: perspective(900px) rotateX(0deg) translateZ(16px);
+    text-shadow: 1px 1px 0 rgba(85, 0, 0, 0.72),
+                 2px 2px 0 rgba(35, 0, 0, 0.82),
+                 0 6px 20px rgba(0, 0, 0, 0.96);
+    transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1),
+                text-shadow 0.4s ease,
+                color 0.35s ease;
+    will-change: transform;
+}
+
+.pa-showcase-card:hover .pa-showcase-desc,
+.pa-showcase-card:focus-visible .pa-showcase-desc {
+    color: #ffffff;
+    transform: perspective(900px)
+               rotateX(calc(6deg + var(--pa-tilt-x, 0deg) * 0.4))
+               rotateY(calc(var(--pa-tilt-y, 0deg) * 0.35))
+               translateZ(30px);
+    text-shadow: 0 0 14px rgba(204, 0, 0, 0.55),
+                 0 8px 24px rgba(0, 0, 0, 0.96);
 }
 
 /* --- 2. KOYU MODAL / OVERLAY --- */
@@ -535,14 +554,24 @@ body.pa-modal-open {
     display: none !important;
 }
 
-/* Asıl eser görseli: kırpılmadan orijinal oranı ve maksimum doğal boyutuyla */
+/* Asıl eser görseli: kırpılmadan orijinal oranı + 1x-3.5x zoom & pan */
+.pa-slide-artwork {
+    flex-direction: column;
+    gap: 10px;
+}
+
 .pa-artwork-frame {
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100%;
-    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .pa-artwork-img {
@@ -555,7 +584,87 @@ body.pa-modal-open {
     border-radius: 0;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transform: translate3d(0, 0, 0) scale(1);
+    transform-origin: center center;
+    cursor: zoom-in;
+    transition: opacity 0.3s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.pa-artwork-img.is-interacting {
+    transition: opacity 0.3s ease !important;
+}
+
+.pa-artwork-frame.is-zoomed .pa-artwork-img {
+    cursor: grab;
+}
+
+.pa-artwork-frame.is-dragging .pa-artwork-img {
+    cursor: grabbing;
+}
+
+/* Sade #cc0000 vurgulu yakınlaştırma kontrol çubuğu */
+.pa-zoom-controls {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background: rgba(12, 12, 12, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    z-index: 4;
+}
+
+.pa-zoom-btn {
+    min-width: 38px;
+    height: 36px;
+    padding: 0 10px;
+    border: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
+    touch-action: manipulation;
+}
+
+.pa-zoom-btn:last-child {
+    border-right: none;
+}
+
+.pa-zoom-btn:hover:not(:disabled),
+.pa-zoom-btn:focus-visible:not(:disabled) {
+    background: var(--pa-red);
+    color: #fff;
+    outline: none;
+}
+
+.pa-zoom-btn:disabled {
+    opacity: 0.34;
+    cursor: default;
+}
+
+.pa-zoom-reset {
+    min-width: 60px;
+    font-size: 0.92rem;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.pa-zoom-reset.is-active {
+    color: #fff;
+    background: rgba(204, 0, 0, 0.28);
+    box-shadow: inset 0 -2px 0 var(--pa-red);
 }
 
 .pa-artwork-img.is-loaded {
@@ -904,16 +1013,16 @@ body.pa-modal-open {
         align-items: center;
         text-align: center;
         gap: clamp(18px, 4.5vw, 26px);
-        padding: clamp(22px, 5.5vw, 30px) clamp(16px, 5vw, 24px);
+        padding: clamp(14px, 4vw, 22px) clamp(8px, 3vw, 16px);
         border-radius: 0;
-    }
-
-    .pa-showcase-card:hover {
-        transform: none;
+        background: transparent;
+        border: none;
+        box-shadow: none;
     }
 
     .pa-showcase-logo {
-        width: clamp(170px, 58vw, 250px);
+        width: clamp(180px, 60vw, 260px);
+        transform: perspective(650px) rotateY(-8deg) rotateX(4deg) translateZ(16px);
     }
 
     .pa-showcase-desc-wrap {
@@ -924,6 +1033,15 @@ body.pa-modal-open {
         font-size: clamp(0.98rem, 4vw, 1.12rem);
         line-height: 1.58;
         max-width: 52ch;
+    }
+
+    .pa-zoom-btn {
+        min-width: 44px;
+        height: 44px;
+    }
+
+    .pa-zoom-reset {
+        min-width: 64px;
     }
 
     .pa-modal-topbar {
@@ -1050,12 +1168,23 @@ body.pa-modal-open {
     .pa-showcase-card {
         flex-direction: row;
         text-align: left;
-        padding: 20px 26px;
+        padding: 12px 16px;
         gap: 24px;
     }
 
     .pa-showcase-logo {
         width: clamp(140px, 24vw, 210px);
+    }
+
+    .pa-zoom-btn {
+        min-width: 36px;
+        height: 34px;
+        font-size: 0.95rem;
+    }
+
+    .pa-zoom-reset {
+        min-width: 54px;
+        font-size: 0.84rem;
     }
 
     .pa-modal-topbar {
