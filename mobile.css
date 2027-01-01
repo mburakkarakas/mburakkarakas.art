@@ -1,0 +1,1175 @@
+/* ==========================================================================
+   MBK.ART — MOBILE RESPONSIVE STYLESHEET
+   Masaüstü (<style>) kurallarına dokunmadan yalnızca mobil görünümü düzenler.
+   Tek masaüstü kuralı: Burger menü yalnızca mobilde görünür.
+   ========================================================================== */
+
+/* --- MASAÜSTÜNDE BURGER MENÜYÜ GİZLE --- */
+.menu-toggle {
+    display: none;
+}
+
+.overlay-menu {
+    display: none;
+}
+
+/* --- DOKUNMATİK CİHAZ KORUMALARI --- */
+@media (hover: none) and (pointer: coarse) {
+    .mbk-jelly-cursor {
+        display: none !important;
+    }
+
+    .about-photo-wrapper img {
+        filter: grayscale(15%) opacity(0.92);
+    }
+
+    .drag-overlay {
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   1. MOBİL TEMEL (DİKEY <= 768px VE YATAY TELEFON <= 950px & YÜKSEKLİK <= 500px)
+   360px, 390px, 430px tüm telefonların dikey ve yatay kullanımlarını kapsar.
+   ========================================================================== */
+@media (max-width: 768px), (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+    /* --- GENEL TAŞMA & DİNAMİK YÜKSEKLİK (100dvh) --- */
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-x: clip;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body.menu-open {
+        overflow: hidden;
+        touch-action: none;
+    }
+
+    #dot-matrix-bg,
+    #ra-scroll-track {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .mbk-jelly-cursor {
+        display: none !important;
+    }
+
+    /* --- 1. HEADER & BURGER MENÜ (YALNIZCA MOBİLDE) --- */
+    header {
+        padding: clamp(10px, 3vw, 16px)
+                 max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-right))
+                 clamp(10px, 3vw, 16px)
+                 max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-left));
+        padding-top: max(clamp(10px, 3vw, 16px), env(safe-area-inset-top));
+    }
+
+    .header-left-group {
+        gap: 0;
+        min-width: 0;
+    }
+
+    header nav {
+        display: none;
+    }
+
+    .logo-wrapper {
+        gap: 8px;
+        min-height: 44px;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .logo-img {
+        height: clamp(28px, 7.5vw, 36px);
+    }
+
+    .logo-text {
+        font-size: clamp(16px, 4.4vw, 19px);
+        letter-spacing: -0.5px;
+    }
+
+    .header-right-group {
+        gap: 0;
+    }
+
+    /* 44x44px parmakla rahat dokunulabilir burger menü hedefi */
+    .menu-toggle {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        padding: 12px 7px;
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+
+    .menu-toggle:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    .bar {
+        width: 100%;
+        height: 2px;
+    }
+
+    /* Tüm sayfalarda simetrik X animasyonu */
+    body.menu-open .bar:nth-child(1) {
+        transform: translateY(9px) rotate(45deg);
+    }
+
+    body.menu-open .bar:nth-child(2) {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+
+    body.menu-open .bar:nth-child(3) {
+        transform: translateY(-9px) rotate(-45deg);
+    }
+
+    /* Tam ekran mobil overlay menü */
+    .overlay-menu {
+        display: flex;
+        height: 100vh;
+        height: 100dvh;
+        padding: max(76px, env(safe-area-inset-top))
+                 max(20px, env(safe-area-inset-right))
+                 max(24px, env(safe-area-inset-bottom))
+                 max(20px, env(safe-area-inset-left));
+        box-sizing: border-box;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .overlay-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(14px, 3.5dvh, 26px);
+        margin-bottom: 0;
+        width: 100%;
+    }
+
+    .overlay-link {
+        font-size: clamp(1.75rem, 8.2vw, 2.5rem);
+        letter-spacing: 2px;
+        min-height: 48px;
+        min-width: 180px;
+        padding: 10px 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .overlay-link:active {
+        color: #32CD32;
+        transform: scale(0.97);
+    }
+
+    /* --- 2. ANA SAYFA (INDEX.HTML) --- */
+    .hero-section {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: clamp(82px, 12dvh, 108px)
+                 max(clamp(16px, 5vw, 24px), env(safe-area-inset-right))
+                 clamp(24px, 5dvh, 40px)
+                 max(clamp(16px, 5vw, 24px), env(safe-area-inset-left));
+        box-sizing: border-box;
+        justify-content: center;
+    }
+
+    .profile-container {
+        width: min(clamp(176px, 54vw, 240px), 32dvh);
+        height: auto;
+        aspect-ratio: 280 / 380;
+        margin-bottom: clamp(18px, 3.5dvh, 32px);
+        border-radius: 16px;
+    }
+
+    .profile-container:hover {
+        transform: translateZ(0);
+    }
+
+    .profile-container:hover .profile-img {
+        transform: none;
+    }
+
+    .hero-text-content {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .hero-name {
+        font-size: clamp(0.95rem, 4.2vw, 1.25rem);
+        letter-spacing: clamp(1px, 0.45vw, 2px);
+        margin-bottom: clamp(12px, 2.5dvh, 22px);
+        line-height: 1.3;
+    }
+
+    .hero-titles {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(8px, 1.8dvh, 14px);
+        padding: 8px 0;
+        width: 100%;
+        max-width: 100%;
+        transform: none !important;
+    }
+
+    .hero-title {
+        font-size: clamp(1.55rem, 7.6vw, 2.4rem);
+        line-height: 1.25;
+        text-underline-offset: clamp(5px, 1.4vw, 8px);
+        max-width: 100%;
+    }
+
+    .marquee-container {
+        margin-top: clamp(20px, 4dvh, 36px);
+        padding: clamp(10px, 2.5vw, 14px) 0;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    }
+
+    .marquee-content {
+        gap: clamp(16px, 5vw, 32px);
+        padding-right: clamp(16px, 5vw, 32px);
+    }
+
+    .marquee-text {
+        font-size: clamp(1.3rem, 5.8vw, 1.95rem);
+    }
+
+    .marquee-separator {
+        font-size: clamp(1rem, 4vw, 1.35rem);
+    }
+
+    /* --- 3. HAKKIMDA SAYFASI (ABOUT.HTML) --- */
+    .about-section {
+        min-height: 100vh;
+        min-height: 100dvh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: clamp(88px, 12dvh, 110px)
+                 max(clamp(18px, 5.5vw, 28px), env(safe-area-inset-right))
+                 clamp(36px, 6dvh, 56px)
+                 max(clamp(18px, 5.5vw, 28px), env(safe-area-inset-left));
+        gap: clamp(24px, 5vw, 36px);
+        box-sizing: border-box;
+    }
+
+    .about-text-wrapper {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+        align-items: center;
+    }
+
+    .about-title-wrapper {
+        padding: 8px 0;
+        width: 100%;
+        text-align: center;
+    }
+
+    .about-title {
+        font-size: clamp(2.15rem, 10.5vw, 3.4rem);
+        letter-spacing: -1px;
+        text-underline-offset: clamp(8px, 2vw, 12px);
+        line-height: 1.1;
+        transform: none !important;
+    }
+
+    .about-title-wrapper:hover .about-title {
+        transform: none !important;
+    }
+
+    .about-description {
+        font-size: clamp(0.92rem, 3.8vw, 1.05rem);
+        line-height: 1.72;
+        margin-top: clamp(16px, 3.5vw, 24px);
+        text-align: left;
+        width: 100%;
+        word-wrap: break-word;
+    }
+
+    .about-description p {
+        margin: 0 0 1em 0;
+    }
+
+    .about-description p:last-child {
+        margin-bottom: 0;
+    }
+
+    .about-photo-wrapper {
+        flex: none;
+        width: 100%;
+        max-width: clamp(230px, 74vw, 340px);
+    }
+
+    .about-photo-wrapper img {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 12px;
+        filter: grayscale(15%) opacity(0.92);
+    }
+
+    /* --- 4. İLETİŞİM SAYFASI (CONTACT.HTML) --- */
+    .contact-section {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: clamp(88px, 12dvh, 110px)
+                 max(clamp(16px, 5vw, 24px), env(safe-area-inset-right))
+                 clamp(36px, 6dvh, 56px)
+                 max(clamp(16px, 5vw, 24px), env(safe-area-inset-left));
+        box-sizing: border-box;
+    }
+
+    .contact-title {
+        font-size: clamp(2.3rem, 11.5vw, 3.6rem);
+        margin: 0 0 clamp(22px, 4.5dvh, 36px) 0;
+        text-underline-offset: clamp(8px, 2vw, 12px);
+        letter-spacing: -1px;
+        max-width: 100%;
+    }
+
+    .contact-title:hover {
+        letter-spacing: -1px;
+        text-shadow: none;
+    }
+
+    .contact-form {
+        gap: clamp(14px, 3dvh, 20px);
+        width: 100%;
+        max-width: 100%;
+        perspective: none;
+    }
+
+    .form-input,
+    .form-textarea {
+        padding: clamp(14px, 3.5vw, 18px);
+        font-size: 16px; /* iOS Safari otomatik zoom engeli */
+        min-height: 48px;
+        border-radius: 2px;
+    }
+
+    .form-textarea {
+        min-height: clamp(130px, 24dvh, 180px);
+    }
+
+    .constrained-tilt:hover,
+    .constrained-tilt:focus {
+        transform: none;
+        box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
+    }
+
+    .send-btn {
+        width: 100%;
+        max-width: 320px;
+        min-height: 50px;
+        padding: 14px 28px;
+        font-size: clamp(1rem, 4vw, 1.15rem);
+        touch-action: manipulation;
+    }
+
+    .send-btn:hover {
+        transform: none;
+    }
+
+    .send-btn:active {
+        background: #cc0000;
+        border-color: #cc0000;
+        transform: scale(0.98);
+    }
+
+    /* --- 5. PROJELER SAYFASI (PROJECTS.HTML) --- */
+    .section-wrapper {
+        width: 100%;
+        padding: clamp(40px, 7dvh, 60px)
+                 max(clamp(14px, 4.5vw, 22px), env(safe-area-inset-right))
+                 clamp(40px, 7dvh, 60px)
+                 max(clamp(14px, 4.5vw, 22px), env(safe-area-inset-left));
+        box-sizing: border-box;
+    }
+
+    .overlay-menu + .section-wrapper {
+        padding-top: clamp(86px, 13dvh, 108px);
+    }
+
+    .title-container,
+    .glitch-title-container {
+        margin-bottom: clamp(24px, 5dvh, 36px);
+        padding: 8px 0;
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .styled-title {
+        font-size: clamp(1.45rem, 6.4vw, 2.3rem) !important;
+        line-height: 1.28;
+        letter-spacing: -0.8px;
+        text-underline-offset: clamp(6px, 1.8vw, 10px);
+        max-width: 100%;
+        word-wrap: break-word;
+    }
+
+    .title-container:hover .styled-title {
+        transform: none;
+    }
+
+    .glitched-text {
+        font-size: clamp(1.85rem, 8.8vw, 2.75rem);
+        letter-spacing: -1px;
+        margin: 0;
+        max-width: 100%;
+    }
+
+    /* 5.1 Graphic Archive Rafı */
+    .shelf-wrapper {
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+    }
+
+    .archive-shelf {
+        order: 1;
+        width: 100%;
+        padding: 16px 12px 24px 12px;
+        gap: 10px;
+        box-sizing: border-box;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+    }
+
+    .file-spine {
+        width: clamp(46px, 13vw, 54px);
+        height: clamp(200px, 35dvh, 260px);
+        scroll-snap-align: center;
+        touch-action: manipulation;
+    }
+
+    .file-spine:hover {
+        transform: none;
+    }
+
+    .file-spine:active {
+        transform: translateY(-8px) scale(1.02);
+        border-color: #fff;
+    }
+
+    .spine-text {
+        font-size: clamp(0.8rem, 3.2vw, 0.92rem);
+        letter-spacing: 1.5px;
+    }
+
+    .shelf-nav-btn {
+        order: 2;
+        width: 46px;
+        height: 46px;
+        font-size: 20px;
+        margin: 0;
+        touch-action: manipulation;
+    }
+
+    .nav-prev,
+    .nav-next {
+        margin: 0;
+    }
+
+    /* 5.2 Game Station */
+    .game-section-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(18px, 4vw, 24px);
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .crt-outer {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: clamp(12px, 3.5vw, 18px);
+        border-radius: 22px;
+        border-width: 4px;
+    }
+
+    .crt-screen {
+        height: auto;
+        aspect-ratio: 4 / 3;
+        border-radius: 26px / 14px;
+    }
+
+    .play-overlay {
+        font-size: clamp(0.85rem, 3.5vw, 1.05rem);
+        padding: 10px 16px;
+        min-height: 44px;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .crt-label {
+        margin-top: 10px;
+        font-size: clamp(0.7rem, 2.8vw, 0.8rem);
+    }
+
+    .genre-separator {
+        height: auto;
+        width: 100%;
+        padding: 2px 0;
+    }
+
+    .genre-text {
+        writing-mode: horizontal-tb;
+        text-orientation: initial;
+        transform: none;
+        font-size: clamp(0.95rem, 4.2vw, 1.2rem);
+        letter-spacing: clamp(2px, 0.8vw, 4px);
+        color: #bbb;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .info-panel {
+        width: 100%;
+        max-width: 100%;
+        min-height: auto;
+        padding: clamp(18px, 5vw, 26px) clamp(18px, 5vw, 24px) 44px;
+        border-radius: 16px;
+        box-sizing: border-box;
+        touch-action: manipulation;
+    }
+
+    .info-panel:hover {
+        transform: none;
+    }
+
+    .info-panel:active {
+        border-color: rgba(76, 255, 0, 0.5);
+    }
+
+    .info-panel h3 {
+        font-size: clamp(1.35rem, 6vw, 1.8rem);
+        margin: 0 0 14px 0;
+        line-height: 1.15;
+    }
+
+    .info-panel p {
+        font-size: clamp(0.9rem, 3.6vw, 0.98rem);
+        text-align: left;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    .info-panel::after {
+        content: 'TAP TO VIEW ARCHIVE ↗';
+        bottom: 14px;
+        right: 18px;
+        font-size: 0.72rem;
+        opacity: 0.9;
+    }
+
+    .itch-widget-container {
+        margin-top: 20px;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .itch-widget-container iframe {
+        width: 100% !important;
+        max-width: 558px;
+        height: 173px;
+        display: block;
+        border-radius: 8px;
+    }
+
+    /* 5.3 3D Archive */
+    #models-section {
+        padding: clamp(40px, 7dvh, 60px) 0;
+    }
+
+    #models-section .title-container {
+        padding: 8px clamp(14px, 4.5vw, 22px);
+        box-sizing: border-box;
+    }
+
+    .drag-wrapper-mask {
+        width: 100%;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 92%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, black 4%, black 92%, transparent 100%);
+    }
+
+    .drag-container {
+        justify-content: flex-start;
+        padding: 18px clamp(16px, 5vw, 24px);
+        box-sizing: border-box;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+    }
+
+    .drag-track {
+        gap: clamp(14px, 4vw, 20px);
+    }
+
+    .drag-item {
+        width: clamp(220px, 68vw, 270px);
+        height: auto;
+        aspect-ratio: 3 / 4;
+        scroll-snap-align: center;
+        transform: none !important;
+    }
+
+    .drag-overlay {
+        transform: translateY(0);
+        padding: 14px;
+    }
+
+    .drag-title {
+        font-size: clamp(1rem, 4vw, 1.15rem);
+    }
+
+    /* 5.4 Modallar (Project Modal, Game Book Modal, Comic Reader) */
+    .file-modal {
+        padding: max(12px, env(safe-area-inset-top))
+                 max(12px, env(safe-area-inset-right))
+                 max(12px, env(safe-area-inset-bottom))
+                 max(12px, env(safe-area-inset-left));
+        box-sizing: border-box;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 88vh;
+        max-height: 88dvh;
+        flex-direction: column;
+        overflow-y: auto;
+        border-radius: 12px;
+    }
+
+    .modal-close-btn {
+        top: 10px;
+        right: 10px;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        font-size: 1.75rem;
+        line-height: 1;
+        padding: 0;
+        touch-action: manipulation;
+    }
+
+    .modal-left {
+        flex: none;
+        width: 100%;
+        min-height: 180px;
+        max-height: 40dvh;
+        border-right: none;
+        border-bottom: 1px solid #333;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+    .modal-right {
+        flex: none;
+        padding: clamp(18px, 5vw, 28px);
+        justify-content: flex-start;
+    }
+
+    .modal-meta {
+        font-size: 0.95rem;
+    }
+
+    .modal-title {
+        font-size: clamp(1.4rem, 6vw, 2rem);
+        margin-bottom: 12px;
+    }
+
+    .modal-desc {
+        font-size: clamp(0.9rem, 3.6vw, 1rem);
+        text-align: left;
+    }
+
+    #game-book-modal .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 88vh !important;
+        height: 88dvh !important;
+        max-height: 88dvh !important;
+        overflow: hidden;
+    }
+
+    .book-page {
+        padding: 58px clamp(14px, 4.5vw, 24px) 78px;
+        box-sizing: border-box;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .book-title {
+        font-size: clamp(1.45rem, 6.5vw, 2.2rem);
+        margin: 0 0 18px 0;
+        transform: none;
+    }
+
+    .book-nav {
+        top: auto;
+        bottom: 14px;
+        left: 0;
+        padding: 0 20px;
+        justify-content: center;
+        gap: 24px;
+    }
+
+    .book-arrow {
+        width: 46px;
+        height: 46px;
+        font-size: 20px;
+        background: rgba(0, 0, 0, 0.88);
+        touch-action: manipulation;
+    }
+
+    .comic-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        padding-bottom: 16px;
+    }
+
+    .comic-item {
+        opacity: 1;
+        gap: 8px;
+    }
+
+    .comic-item:hover {
+        transform: none;
+    }
+
+    .comic-thumb {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 2 / 3;
+    }
+
+    .comic-caption {
+        font-size: clamp(0.95rem, 4vw, 1.2rem);
+    }
+
+    .char-grid {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 12px;
+    }
+
+    .char-card {
+        height: 180px;
+    }
+
+    #comic-reader {
+        padding: max(64px, env(safe-area-inset-top))
+                 12px
+                 max(24px, env(safe-area-inset-bottom));
+        box-sizing: border-box;
+    }
+
+    #comic-reader .modal-close-btn {
+        top: max(12px, env(safe-area-inset-top)) !important;
+        right: max(12px, env(safe-area-inset-right)) !important;
+        width: 46px;
+        height: 46px;
+        font-size: 2rem !important;
+    }
+
+    .reader-img {
+        max-width: 100%;
+        max-height: 82dvh;
+    }
+
+    .reader-img.zoomed {
+        width: 140%;
+        max-width: none;
+        max-height: none;
+    }
+
+    /* --- 6. FOOTER & SOSYAL İKONLAR (TÜM SAYFALAR) --- */
+    .page-footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: clamp(36px, 8vw, 52px)
+                 max(clamp(16px, 5vw, 24px), env(safe-area-inset-right))
+                 16px
+                 max(clamp(16px, 5vw, 24px), env(safe-area-inset-left));
+        gap: 22px;
+        box-sizing: border-box;
+    }
+
+    .footer-center {
+        order: -1;
+        margin: 0;
+    }
+
+    .footer-logo-img {
+        width: clamp(100px, 30vw, 130px);
+    }
+
+    .footer-left {
+        flex: none;
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px 16px;
+    }
+
+    .footer-btn {
+        font-size: clamp(0.85rem, 3.6vw, 0.95rem);
+        min-height: 44px;
+        padding: 6px 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .footer-btn::after {
+        bottom: 6px;
+    }
+
+    .footer-right {
+        flex: none;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .social-wrapper {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        max-width: 310px;
+    }
+
+    .social-link {
+        width: 44px;
+        height: 44px;
+        touch-action: manipulation;
+    }
+
+    .social-img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .copyright {
+        margin-top: 6px;
+        font-size: clamp(0.72rem, 3vw, 0.8rem);
+        line-height: 1.5;
+        max-width: 100%;
+        padding: 0 8px;
+        box-sizing: border-box;
+    }
+
+    .ascii-footer-strip {
+        height: clamp(96px, 16dvh, 132px);
+    }
+
+    .ambient-audio-dock {
+        height: clamp(64px, 11dvh, 84px);
+    }
+
+    /* --- 7. RADYO OYNATICI (MOBİL KOMPAKT & 44px HEDEF) --- */
+    #mbk-radio-player {
+        bottom: max(14px, env(safe-area-inset-bottom));
+        right: max(14px, env(safe-area-inset-right));
+        padding: 6px 14px 6px 6px;
+        gap: 10px;
+        max-width: calc(100vw - 28px);
+        border-radius: 999px;
+    }
+
+    #mbk-radio-player:hover {
+        max-width: calc(100vw - 28px);
+    }
+
+    #radio-toggle {
+        width: 44px;
+        height: 44px;
+        font-size: 14px;
+        touch-action: manipulation;
+    }
+
+    .station-name {
+        font-size: 11px;
+    }
+
+    /* Mobilde ses seviyesi donanım tuşlarıyla yönetilir; hover genişleme takılması engellenir */
+    .volume-container,
+    #mbk-radio-player:hover .volume-container {
+        display: none;
+        width: 0;
+        opacity: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+}
+
+/* ==========================================================================
+   2. KÜÇÜK TELEFON İNCE AYARI (<= 380px — örn. 360px ekranlar)
+   ========================================================================== */
+@media (max-width: 380px) {
+    .social-wrapper {
+        gap: 10px;
+        max-width: 280px;
+    }
+
+    .hero-title {
+        font-size: clamp(1.45rem, 7.4vw, 1.8rem);
+    }
+
+    .styled-title {
+        font-size: clamp(1.32rem, 6.2vw, 1.65rem) !important;
+    }
+
+    .comic-grid {
+        gap: 10px;
+    }
+}
+
+/* ==========================================================================
+   3. YATAY TELEFON (LANDSCAPE) DÜZENİ
+   360px (800x360), 390px (844x390), 430px (932x430) yan kullanım için
+   ========================================================================== */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+    header {
+        padding: 8px max(18px, env(safe-area-inset-right)) 8px max(18px, env(safe-area-inset-left));
+    }
+
+    .logo-img {
+        height: 28px;
+    }
+
+    .logo-text {
+        font-size: 16px;
+    }
+
+    /* Overlay menü 2x2 grid — düşük yükseklikte kırpılmasız sığar */
+    .overlay-menu {
+        padding: 60px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+        justify-content: center;
+    }
+
+    .overlay-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(140px, 220px));
+        gap: 12px 24px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .overlay-link {
+        font-size: clamp(1.25rem, 6.2dvh, 1.85rem);
+        min-height: 44px;
+        min-width: 0;
+        padding: 8px 16px;
+    }
+
+    /* Index: Yan yana kompakt Hero */
+    .hero-section {
+        min-height: 100vh;
+        min-height: 100dvh;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(24px, 5vw, 48px);
+        padding: 60px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+    }
+
+    .profile-container {
+        height: clamp(165px, 60dvh, 240px);
+        width: auto;
+        aspect-ratio: 280 / 380;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    .hero-text-content {
+        width: auto;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .hero-name {
+        font-size: clamp(0.88rem, 3.6dvh, 1.15rem);
+        margin-bottom: clamp(8px, 2.2dvh, 14px);
+    }
+
+    .hero-titles {
+        align-items: flex-start;
+        padding: 0;
+        gap: clamp(6px, 1.6dvh, 10px);
+    }
+
+    .hero-title {
+        font-size: clamp(1.3rem, 6.2dvh, 1.95rem);
+        text-underline-offset: 6px;
+    }
+
+    /* About: Yan yana düzen */
+    .about-section {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 66px max(24px, env(safe-area-inset-right)) 32px max(24px, env(safe-area-inset-left));
+        gap: 28px;
+    }
+
+    .about-text-wrapper {
+        flex: 1.35;
+        align-items: flex-start;
+    }
+
+    .about-title-wrapper {
+        text-align: left;
+    }
+
+    .about-title {
+        font-size: clamp(1.85rem, 8dvh, 2.7rem);
+        text-underline-offset: 8px;
+    }
+
+    .about-description {
+        font-size: clamp(0.88rem, 2.1vw, 0.98rem);
+        margin-top: 14px;
+    }
+
+    .about-photo-wrapper {
+        flex: 0.65;
+        max-width: 220px;
+        position: sticky;
+        top: 66px;
+    }
+
+    /* Contact: Kompakt dikey sığdırma */
+    .contact-section {
+        padding: 64px max(24px, env(safe-area-inset-right)) 28px max(24px, env(safe-area-inset-left));
+    }
+
+    .contact-title {
+        font-size: clamp(1.85rem, 8dvh, 2.6rem);
+        margin-bottom: 14px;
+        text-underline-offset: 8px;
+    }
+
+    .contact-form {
+        max-width: 560px;
+        gap: 12px;
+    }
+
+    .form-input,
+    .form-textarea {
+        padding: 12px 14px;
+    }
+
+    .form-textarea {
+        min-height: 90px;
+    }
+
+    .send-btn {
+        width: auto;
+        min-width: 180px;
+        min-height: 46px;
+        padding: 10px 32px;
+    }
+
+    /* Projects: Yatayda 2 sütunlu Game Station ve kompakt raf */
+    .overlay-menu + .section-wrapper {
+        padding-top: 68px;
+    }
+
+    .file-spine {
+        height: clamp(160px, 50dvh, 210px);
+    }
+
+    .game-section-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .genre-separator {
+        grid-column: 1 / -1;
+        order: -1;
+    }
+
+    .crt-screen {
+        aspect-ratio: 16 / 10;
+    }
+
+    .drag-item {
+        width: clamp(175px, 28vw, 220px);
+        max-height: 58dvh;
+    }
+
+    #project-modal .modal-content {
+        flex-direction: row;
+        height: 86dvh;
+        max-height: 86dvh;
+        overflow: hidden;
+    }
+
+    #project-modal .modal-left {
+        flex: 1;
+        max-height: 100%;
+        border-right: 1px solid #333;
+        border-bottom: none;
+    }
+
+    #project-modal .modal-right {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .comic-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    /* Footer & Alt Şeritler: Yatayda kompakt */
+    .page-footer {
+        padding: 28px max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left));
+        gap: 14px;
+    }
+
+    .social-wrapper {
+        max-width: 100%;
+    }
+
+    .ascii-footer-strip {
+        height: 76px;
+    }
+
+    .ambient-audio-dock {
+        height: 56px;
+    }
+}
