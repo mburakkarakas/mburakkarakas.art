@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mburakkarakas.art/</loc>
     <lastmod>2027-01-01</lastmod>
@@ -34,20 +35,32 @@
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/ala-koylu</loc>
     <lastmod>2027-01-01</lastmod>
     <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Hatun</loc>
     <lastmod>2027-01-01</lastmod>
     <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Hatun/hatun.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Lazuri</loc>
     <lastmod>2027-01-01</lastmod>
     <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Lazuri/lazuri.png</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Munzur</loc>
     <lastmod>2027-01-01</lastmod>
     <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Munzur/munzur.png</image:loc>
+    </image:image>
   </url>
 </urlset>
