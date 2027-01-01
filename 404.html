@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBK.ART</title>
+    <link rel="icon" type="image/png" href="/assets/favicon/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&subset=latin-ext&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: #000;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .nf-wrap { display: none; padding: 24px; }
+        .nf-wrap.show { display: block; }
+        .nf-code { font-size: 4rem; font-weight: 700; margin: 0; color: #cc0000; }
+        .nf-msg { font-size: 1.2rem; color: #ccc; margin: 8px 0 24px; }
+        .nf-link {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 10px 26px; border: 1px solid #fff; color: #fff;
+            text-decoration: none; text-transform: uppercase; letter-spacing: 0.12em;
+            font-weight: 700; transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .nf-link:hover { background: #cc0000; border-color: #cc0000; }
+    </style>
+    <script>
+        (function () {
+            const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+            const map = {
+                'projects/primitivist-anadolu': { view: 'gallery', token: 'series' },
+                'projects/primitivist-anadolu/ala-koylu': { view: 'detail', slug: 'ala-koylu', media: 'artwork', token: 'ala-koylu' },
+                'projects/primitivist-anadolu/ala-koylu-timelapse': { view: 'detail', slug: 'ala-koylu', media: 'timelapse', token: 'ala-koylu-timelapse' },
+                'projects/primitivist-anadolu/hatun': { view: 'detail', slug: 'hatun', media: 'artwork', token: 'hatun' },
+                'projects/primitivist-anadolu/hatun-timelapse': { view: 'detail', slug: 'hatun', media: 'timelapse', token: 'hatun-timelapse' },
+                'projects/primitivist-anadolu/lazuri': { view: 'detail', slug: 'lazuri', media: 'artwork', token: 'lazuri' },
+                'projects/primitivist-anadolu/lazuri-timelapse': { view: 'detail', slug: 'lazuri', media: 'timelapse', token: 'lazuri-timelapse' },
+                'projects/primitivist-anadolu/munzur': { view: 'detail', slug: 'munzur', media: 'artwork', token: 'munzur' }
+            };
+            const hit = map[path];
+            if (hit) {
+                try {
+                    sessionStorage.setItem('mbk_pa_deep_link', JSON.stringify(hit));
+                    window.location.replace('/projects/');
+                } catch (e) {
+                    window.location.replace('/projects/?pa=' + hit.token);
+                }
+            } else {
+                document.addEventListener('DOMContentLoaded', function () {
+                    const el = document.getElementById('nf-wrap');
+                    if (el) el.classList.add('show');
+                });
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div id="nf-wrap" class="nf-wrap">
+        <h1 class="nf-code">404</h1>
+        <p class="nf-msg">Page not found.</p>
+        <a href="/projects" class="nf-link">Back to Projects</a>
+    </div>
+</body>
+</html>
