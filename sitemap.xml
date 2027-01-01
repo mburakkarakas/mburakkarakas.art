@@ -3,37 +3,37 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mburakkarakas.art/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>1.00</priority>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://mburakkarakas.art/about</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://mburakkarakas.art/contact</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/SYNTHESIS</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/ala-koylu</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.75</priority>
     <image:image>
       <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü.png</image:loc>
@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Hatun</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.75</priority>
     <image:image>
       <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Hatun/hatun.png</image:loc>
@@ -49,7 +49,7 @@
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Lazuri</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.75</priority>
     <image:image>
       <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Lazuri/lazuri.png</image:loc>
@@ -57,10 +57,30 @@
   </url>
   <url>
     <loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Munzur</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <priority>0.75</priority>
     <image:image>
       <image:loc>https://mburakkarakas.art/projects/Primitivist-Anadolu/Munzur/munzur.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://mburakkarakas.art/projects/AsciiAnatolia</loc>
+    <lastmod>2027-01-02</lastmod>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/AsciiAnatolia/Ortak%C3%B6y%20Camii/Ortakoy-Camii-Kapak.jpeg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/AsciiAnatolia/%C4%B0zmir%20Saat%20Kulesi/Izmir-Saat-Kulesi-Kapak.jpeg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/AsciiAnatolia/3.%20Ahmet%20%C3%87e%C5%9Fmesi/III-Ahmet-Cesmesi-Kapak.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/AsciiAnatolia/Demir%20Kilise/Demir-Kilise-Kapak.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://mburakkarakas.art/projects/AsciiAnatolia/Aziz%20Antuan%20Kilisesi/Aziz-Antuan-Kapak.png</image:loc>
     </image:image>
   </url>
 </urlset>
