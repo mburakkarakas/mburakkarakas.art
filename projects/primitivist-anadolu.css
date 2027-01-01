@@ -320,11 +320,13 @@ body.pa-modal-open {
     overflow: hidden;
     cursor: pointer;
     text-align: left;
-    transition: flex-grow 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-                border-color 0.45s ease,
-                box-shadow 0.45s ease,
-                opacity 0.45s ease,
-                background-color 0.45s ease;
+    transition: flex-grow 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                width 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                border-color 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                box-shadow 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
 }
@@ -354,14 +356,16 @@ body.pa-modal-open {
     background: #000;
 }
 
-/* Masaüstü varsayılan: about sayfasındaki birebir koyu görsel filtresi + 0.45s ease */
+/* Masaüstü varsayılan: about sayfasındaki birebir koyu görsel filtresi + akıcı 0.75s geçiş */
 .pa-cover-img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
     filter: grayscale(100%) opacity(0.2);
-    transition: filter 0.45s ease, transform 0.45s ease;
+    transition: filter 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
 }
 
 /* Hatun & Lazuri (2480x3508 tuvaldeki 1850x1250 çizim kutusunu üst/alt siyah boşluktan arındırıp birebir eşitler) */
@@ -384,7 +388,9 @@ body.pa-modal-open {
     gap: 10px;
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 0.4s ease, transform 0.4s ease, border-top-color 0.45s ease;
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+                border-top-color 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
 }
 
 .pa-cover-index {
