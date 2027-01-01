@@ -46,6 +46,15 @@
                 'projects/primitivist-anadolu/lazuri-timelapse': { view: 'detail', slug: 'lazuri', media: 'timelapse', token: 'lazuri-timelapse' },
                 'projects/primitivist-anadolu/munzur': { view: 'detail', slug: 'munzur', media: 'artwork', token: 'munzur' }
             };
+            if (path === 'projects/asciianatolia') {
+                try {
+                    sessionStorage.setItem('mbk_aa_deep_link', 'series');
+                    window.location.replace('/projects/');
+                } catch (e) {
+                    window.location.replace('/projects/?aa=series');
+                }
+                return;
+            }
             if (path === 'projects/synthesis') {
                 try {
                     sessionStorage.setItem('mbk_gs_deep_link', 'synthesis');
