@@ -314,6 +314,7 @@
     </style>
     <link rel="stylesheet" href="../mobile.css?v=2">
     <link rel="stylesheet" href="/projects/primitivist-anadolu.css?v=2">
+    <link rel="stylesheet" href="/projects/ascii-anatolia.css?v=1">
     <link rel="stylesheet" href="/projects/game-station.css?v=1">
 </head>
 <body>
@@ -358,6 +359,13 @@
                 <img src="/projects/Primitivist-Anadolu/Logo/Logo.png" alt="Primitivist Anadolu" class="pa-showcase-logo" draggable="false" decoding="async">
                 <span class="pa-showcase-divider" aria-hidden="true"></span>
                 <p class="pa-showcase-desc">A series of digital drawings and illustrations exploring Anatolian folklore, myth, and traditional figures through a primitivist and surrealist sensibility.</p>
+            </div>
+            <div id="aa-showcase-trigger" class="aa-showcase-card" role="button" tabindex="0" aria-label="ASCII ANATOLIA serisini aç">
+                <span class="aa-showcase-logo-slot">
+                    <img src="/projects/AsciiAnatolia/Logo/Logo.png" alt="ASCII ANATOLIA" class="aa-showcase-logo" draggable="false" decoding="async">
+                </span>
+                <span class="aa-showcase-divider" aria-hidden="true"></span>
+                <p id="aa-showcase-desc" class="aa-showcase-desc">ASCII ANATOLIA is an experimental visual and interactive art series that reinterprets the iconic architectural structures of Anatolia through structure-based ASCII art and procedural shader algorithms.</p>
             </div>
         </div>
     </div>
@@ -588,6 +596,73 @@
 
         <div class="pa-modal-footer">
             <span class="pa-software-credit">Software: Procreate</span>
+        </div>
+    </div>
+
+    <!-- ASCII ANATOLIA MODAL / 3D PERSPEKTİF KART DESTESİ -->
+    <div id="aa-modal" class="aa-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="ASCII ANATOLIA">
+        <div class="aa-modal-topbar">
+            <div class="aa-topbar-left">
+                <span class="aa-topbar-counter"><span id="aa-counter-cur">01</span> / <b id="aa-counter-total">05</b></span>
+            </div>
+            <div class="aa-topbar-meta">ASCII ANATOLIA</div>
+            <button type="button" id="aa-close-btn" class="aa-close-btn" aria-label="Pencereyi kapat">×</button>
+        </div>
+
+        <div class="aa-modal-body">
+            <div class="aa-info-col">
+                <div class="aa-work-meta-row">
+                    <span id="aa-work-year" class="aa-work-year">2026</span>
+                    <span id="aa-work-index" class="aa-work-index">01 / 05</span>
+                </div>
+
+                <a id="aa-work-link" class="aa-work-link" href="https://youtu.be/8-JGOvfRXVE" target="_blank" rel="noopener noreferrer">
+                    <span id="aa-work-title" class="aa-work-title">Tulip Period Architecture // Fountain of Ahmed III</span>
+                    <span class="aa-work-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+
+                <div class="aa-work-controls">
+                    <button type="button" id="aa-nav-prev" class="aa-nav-btn" aria-label="Önceki eser">&#8593;</button>
+                    <button type="button" id="aa-nav-next" class="aa-nav-btn" aria-label="Sonraki eser">&#8595;</button>
+                    <button type="button" id="aa-mode-toggle" class="aa-mode-btn" aria-label="Videoyu oynat">VIDEO &#8594;</button>
+                </div>
+            </div>
+
+            <div class="aa-stack-col">
+                <div id="aa-stack-stage" class="aa-stack-stage"></div>
+            </div>
+        </div>
+
+        <!-- Aktif kart çerçevesi içine taşınan tek paylaşımlı #cc0000 video oynatıcı -->
+        <div id="aa-video-layer" class="aa-video-layer" hidden>
+            <div id="aa-video-wrap" class="aa-video-wrap">
+                <video id="aa-video-el" class="aa-video-el" playsinline preload="none" controlsList="nodownload"></video>
+                <button type="button" id="aa-video-center-play" class="aa-video-center-play" aria-label="Oynat">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                </button>
+            </div>
+            <div class="aa-video-controls">
+                <div id="aa-timeline" class="aa-timeline" role="slider" aria-label="Video zaman çizelgesi" tabindex="0">
+                    <div class="aa-timeline-track">
+                        <div id="aa-timeline-buffered" class="aa-timeline-buffered"></div>
+                        <div id="aa-timeline-progress" class="aa-timeline-progress"></div>
+                        <div id="aa-timeline-thumb" class="aa-timeline-thumb"></div>
+                    </div>
+                </div>
+                <div class="aa-controls-row">
+                    <div class="aa-controls-left">
+                        <button type="button" id="aa-play-pause" class="aa-ctrl-btn" aria-label="Oynat"></button>
+                        <span id="aa-time-display" class="aa-time-display">0:00 / 0:00</span>
+                    </div>
+                    <div class="aa-controls-right">
+                        <button type="button" id="aa-cover-return" class="aa-ctrl-btn aa-ctrl-cover-btn" aria-label="Kapak görseline dön">&#8592; COVER</button>
+                        <button type="button" id="aa-mute-btn" class="aa-ctrl-btn" aria-label="Sessize al"></button>
+                        <div class="aa-volume-wrap">
+                            <input type="range" id="aa-volume-slider" class="aa-volume-slider" min="0" max="1" step="0.02" value="1" aria-label="Ses seviyesi">
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2183,7 +2258,7 @@
                 'section h1', 'section h2', 'section h3', 'section p', 'section form',
                 '.section-wrapper h1', '.section-wrapper h2', '.section-wrapper h3', '.section-wrapper p',
                 '.profile-container', '.hero-name', '.hero-titles', '.marquee-container',
-                '.about-photo-wrapper', '.pa-showcase-card', '.game-section-layout',
+                '.about-photo-wrapper', '.pa-showcase-card', '.aa-showcase-card', '.game-section-layout',
                 '.itch-widget-container', '.drag-wrapper-mask',
                 '.footer-left', '.footer-center', '.footer-right', '.copyright'
             ].join(', ');
@@ -2249,6 +2324,7 @@
         })();
     </script>
     <script src="/projects/primitivist-anadolu.js?v=2" defer></script>
+    <script src="/projects/ascii-anatolia.js?v=1" defer></script>
     <script src="/projects/game-station.js?v=1" defer></script>
 </body>
 </html>
