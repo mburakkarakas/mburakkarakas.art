@@ -46,6 +46,15 @@
                 'projects/primitivist-anadolu/lazuri-timelapse': { view: 'detail', slug: 'lazuri', media: 'timelapse', token: 'lazuri-timelapse' },
                 'projects/primitivist-anadolu/munzur': { view: 'detail', slug: 'munzur', media: 'artwork', token: 'munzur' }
             };
+            if (path === 'projects/synthesis') {
+                try {
+                    sessionStorage.setItem('mbk_gs_deep_link', 'synthesis');
+                    window.location.replace('/projects/');
+                } catch (e) {
+                    window.location.replace('/projects/?game=synthesis');
+                }
+                return;
+            }
             const hit = map[path];
             if (hit) {
                 try {
