@@ -370,16 +370,16 @@ body.pa-modal-open {
     display: none;
 }
 
-/* Sergi üst araç çubuğu: başlığın sağ çaprazında, 2./3. kart hizasında ferah boşlukla */
+/* Sergi üst araç çubuğu: üstteki PRIMITIVIST ANADOLU başlığıyla birebir aynı yatay merkez */
 .pa-gallery-toolbar {
     position: relative;
     z-index: 8;
     width: 100%;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 16px;
-    padding-left: clamp(0px, 28%, 370px);
+    padding: 0;
     margin-bottom: clamp(22px, 3vh, 32px);
     box-sizing: border-box;
 }
@@ -387,6 +387,7 @@ body.pa-modal-open {
 .pa-search-box {
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
     min-width: 0;
 }
 
@@ -417,8 +418,10 @@ body.pa-modal-open {
 /* Footer (.footer-btn::after) ile birebir alt çizgi animasyonu */
 .pa-search-field {
     position: relative;
+    flex: 0 0 auto;
     width: 0;
-    margin-left: 0;
+    padding: 0;
+    margin: 0;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
@@ -1592,14 +1595,14 @@ body.pa-modal-open {
     }
 
     .pa-gallery-toolbar {
-        padding-left: 0;
-        justify-content: space-between;
+        padding: 0;
+        justify-content: center;
         gap: 10px;
         margin-bottom: 16px;
     }
 
     .pa-search-box {
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-width: 0;
     }
 
@@ -1609,7 +1612,7 @@ body.pa-modal-open {
     }
 
     .pa-search-box.is-open .pa-search-field {
-        width: min(190px, calc(100% - 46px));
+        width: min(190px, calc(100vw - 160px));
     }
 
     .pa-year-trigger {
@@ -1838,7 +1841,8 @@ body.pa-modal-open {
     }
 
     .pa-gallery-toolbar {
-        padding-left: clamp(0px, 16%, 120px);
+        padding: 0;
+        justify-content: center;
         margin-bottom: 10px;
     }
 
