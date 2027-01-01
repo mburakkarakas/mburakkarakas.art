@@ -587,23 +587,6 @@
 
     closeBtn.addEventListener('click', closeModal);
 
-    // Kutusuz 3D giriş alanında masaüstü fare derinlik eğimi (3D Archive dili)
-    const paFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    triggerEl.addEventListener('mousemove', function (e) {
-        if (!paFinePointer.matches) return;
-        const rect = triggerEl.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        triggerEl.style.setProperty('--pa-tilt-y', (nx * 14).toFixed(2) + 'deg');
-        triggerEl.style.setProperty('--pa-tilt-x', (-ny * 10).toFixed(2) + 'deg');
-    });
-
-    triggerEl.addEventListener('mouseleave', function () {
-        triggerEl.style.setProperty('--pa-tilt-x', '0deg');
-        triggerEl.style.setProperty('--pa-tilt-y', '0deg');
-    });
-
     // Koyu arka planın dış alanına tıklayınca kapat
     modalEl.addEventListener('click', function (e) {
         if (Date.now() < zoom.suppressCloseUntil) return;
