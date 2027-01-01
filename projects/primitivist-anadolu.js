@@ -13,6 +13,7 @@
     const PA_ARTWORKS = [
         {
             slug: 'ala-koylu',
+            urlSlug: 'ala-koylu',
             title: 'AlaKöylü',
             storyTitle: 'On the Trail of Journey and Migration',
             storyParagraphs: [
@@ -27,6 +28,7 @@
         },
         {
             slug: 'hatun',
+            urlSlug: 'Hatun',
             title: 'Hatun',
             storyTitle: 'On the Trail of Soil and Patience',
             storyParagraphs: [
@@ -41,8 +43,9 @@
         },
         {
             slug: 'lazuri',
+            urlSlug: 'Lazuri',
             title: 'Lazuri',
-            storyTitle: 'Lazuri',
+            storyTitle: 'On the Trail of Tea and Labor',
             storyParagraphs: [
                 "Lazuri is a character shaped by the distinctive geography and everyday living culture of the Black Sea region. The green of the tea gardens, the humid mountain slopes, and agricultural life sustained across generations form the foundation of the character's visual world.",
                 "The basket on the figure's back is not merely a farming tool, but an element representing the region's culture of production and daily labor. Cutting tea branches with shears in hand, transferring the gathered leaves into the basket, and taking part in this cycle turns the character into a natural extension of the surrounding landscape. The corn plant and tea leaves in the background complete the visual unity of this life.",
@@ -56,6 +59,7 @@
         },
         {
             slug: 'munzur',
+            urlSlug: 'Munzur',
             title: 'Munzur',
             storyTitle: 'On the Trail of Water and Freedom',
             storyParagraphs: [
@@ -125,7 +129,7 @@
     const arrowPrev = document.getElementById('pa-arrow-prev');
     const arrowNext = document.getElementById('pa-arrow-next');
 
-    // Eser görseli + sağ yan metin sütunu yerleşimini kur (projects/index.html yapısını bozmadan)
+    // Eser görseli + sağ yan metin sütunu + rüzgâr geçiş ghost katmanı ve yukarı/aşağı düğmeleri
     let storyCol = document.getElementById('pa-artwork-story');
     if (artworkSlide && artworkFrame && !storyCol) {
         const artworkCol = document.createElement('div');
@@ -140,6 +144,56 @@
         storyCol.className = 'pa-story-col';
         storyCol.setAttribute('aria-live', 'polite');
         artworkSlide.appendChild(storyCol);
+    }
+
+    let artworkGhost = document.getElementById('pa-artwork-ghost');
+    if (artworkFrame && !artworkGhost) {
+        artworkGhost = document.createElement('img');
+        artworkGhost.id = 'pa-artwork-ghost';
+        artworkGhost.className = 'pa-artwork-ghost';
+        artworkGhost.setAttribute('aria-hidden', 'true');
+        artworkGhost.setAttribute('draggable', 'false');
+        artworkGhost.hidden = true;
+        artworkFrame.appendChild(artworkGhost);
+    }
+
+    let workPrevBtn = document.getElementById('pa-work-prev');
+    let workNextBtn = document.getElementById('pa-work-next');
+    if (detailView && !workPrevBtn && !workNextBtn) {
+        workPrevBtn = document.createElement('button');
+        workPrevBtn.type = 'button';
+        workPrevBtn.id = 'pa-work-prev';
+        workPrevBtn.className = 'pa-work-nav-btn pa-work-nav-prev';
+        workPrevBtn.innerHTML = '&#8593;';
+        workPrevBtn.setAttribute('aria-label', 'Önceki eser');
+
+        workNextBtn = document.createElement('button');
+        workNextBtn.type = 'button';
+        workNextBtn.id = 'pa-work-next';
+        workNextBtn.className = 'pa-work-nav-btn pa-work-nav-next';
+        workNextBtn.innerHTML = '&#8595;';
+        workNextBtn.setAttribute('aria-label', 'Sonraki eser');
+
+        detailView.appendChild(workPrevBtn);
+        detailView.appendChild(workNextBtn);
+    }
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let windTimer = null;
+    let windLockedUntil = 0;
+
+    function clearWindTransition() {
+        if (windTimer) {
+            clearTimeout(windTimer);
+            windTimer = null;
+        }
+        if (artworkGhost) {
+            artworkGhost.classList.remove('is-gliding-next', 'is-gliding-prev');
+            artworkGhost.hidden = true;
+        }
+        if (artworkImg) {
+            artworkImg.classList.remove('is-entering-wind');
+        }
     }
 
     function renderArtworkStory(item) {
@@ -525,6 +579,18 @@
         const hasVideo = Boolean(item.video && item.timelapseSlug);
         detailView.classList.toggle('no-video', !hasVideo);
 
+        if (workPrevBtn && workNextBtn) {
+            const curIdx = PA_ARTWORKS.findIndex(function (a) { return a.slug === item.slug; });
+            if (curIdx !== -1) {
+                const prevItem = PA_ARTWORKS[(curIdx - 1 + PA_ARTWORKS.length) % PA_ARTWORKS.length];
+                const nextItem = PA_ARTWORKS[(curIdx + 1) % PA_ARTWORKS.length];
+                workPrevBtn.setAttribute('aria-label', 'Önceki eser: ' + prevItem.title);
+                workPrevBtn.title = prevItem.title;
+                workNextBtn.setAttribute('aria-label', 'Sonraki eser: ' + nextItem.title);
+                workNextBtn.title = nextItem.title;
+            }
+        }
+
         if (state.media === 'timelapse' && hasVideo) {
             metaEl.textContent = item.title + ' — TIMELAPSE';
             arrowPrev.classList.remove('is-inactive');
@@ -599,6 +665,7 @@
     function openSeriesModal(skipUrlUpdate) {
         ensureGalleryBuilt();
         openModalShell();
+        clearWindTransition();
         resetVideo(false);
         resetZoom(true);
         state.view = 'gallery';
@@ -619,8 +686,11 @@
         }
     }
 
-    function openArtwork(slug, initialMedia, instant) {
-        const item = PA_ARTWORKS.find(function (a) { return a.slug === slug; });
+    function openArtwork(slug, initialMedia, instant, windDirection) {
+        const normalizedSlug = String(slug || '').toLowerCase();
+        const item = PA_ARTWORKS.find(function (a) {
+            return a.slug.toLowerCase() === normalizedSlug || (a.urlSlug && a.urlSlug.toLowerCase() === normalizedSlug);
+        });
         if (!item) {
             openSeriesModal(false);
             return;
@@ -628,8 +698,11 @@
 
         const hasVideo = Boolean(item.video && item.timelapseSlug);
         const targetMedia = (initialMedia === 'timelapse' && hasVideo) ? 'timelapse' : 'artwork';
+        const useWind = Boolean(windDirection && !reducedMotionQuery.matches && state.open && state.view === 'detail' && artworkGhost && artworkImg && artworkImg.getAttribute('src'));
+        const prevSrc = useWind ? artworkImg.currentSrc || artworkImg.getAttribute('src') : '';
 
         openModalShell();
+        clearWindTransition();
         resetVideo(true);
         resetZoom(true);
 
@@ -641,11 +714,29 @@
         detailView.hidden = false;
         syncModalTopbarVisibility();
 
+        // İki katmanlı rüzgâr süzülmesi: eski eser üstte süzülürken yeni eser arkadan netleşir
+        if (useWind && prevSrc) {
+            artworkGhost.src = prevSrc;
+            artworkGhost.hidden = false;
+            void artworkGhost.offsetWidth;
+            artworkGhost.classList.add(windDirection > 0 ? 'is-gliding-next' : 'is-gliding-prev');
+
+            artworkImg.classList.remove('is-entering-wind');
+            void artworkImg.offsetWidth;
+            artworkImg.classList.add('is-entering-wind');
+
+            windLockedUntil = Date.now() + 880;
+            windTimer = setTimeout(function () {
+                clearWindTransition();
+                renderZoom(true);
+            }, 860);
+        }
+
         // Asıl eser görselini yükle (kırpılmasız, orijinal oranında)
         const artworkUrl = safeUrl(item.artwork);
         if (artworkImg.getAttribute('data-loaded-src') !== artworkUrl) {
             artworkImg.classList.remove('is-loaded');
-            artworkSpinner.hidden = false;
+            artworkSpinner.hidden = !useWind ? false : true;
             artworkImg.onload = function () {
                 artworkImg.setAttribute('data-loaded-src', artworkUrl);
                 artworkImg.classList.add('is-loaded');
@@ -666,11 +757,11 @@
             artworkSpinner.hidden = true;
         }
 
-        if (instant) {
+        if (instant || useWind) {
             slideTrack.classList.add('no-transition');
         }
         slideTrack.classList.toggle('is-timelapse', targetMedia === 'timelapse');
-        if (instant) {
+        if (instant || useWind) {
             void slideTrack.offsetWidth;
             slideTrack.classList.remove('no-transition');
         }
@@ -689,8 +780,18 @@
 
         const targetUrl = (targetMedia === 'timelapse' && hasVideo)
             ? PA_SERIES_URL + '/' + item.timelapseSlug
-            : PA_SERIES_URL + '/' + item.slug;
+            : PA_SERIES_URL + '/' + (item.urlSlug || item.slug);
         updateUrl(targetUrl);
+    }
+
+    function stepArtwork(direction) {
+        if (!state.open || state.view !== 'detail' || !state.currentArtwork) return;
+        if (Date.now() < windLockedUntil) return;
+        const curIdx = PA_ARTWORKS.findIndex(function (a) { return a.slug === state.currentArtwork.slug; });
+        if (curIdx === -1) return;
+        const nextIdx = (curIdx + direction + PA_ARTWORKS.length) % PA_ARTWORKS.length;
+        const nextItem = PA_ARTWORKS[nextIdx];
+        openArtwork(nextItem.slug, 'artwork', false, direction);
     }
 
     function goToTimelapse() {
@@ -699,6 +800,7 @@
         if (state.media === 'timelapse') return;
 
         state.media = 'timelapse';
+        clearWindTransition();
         resetZoom(true);
         hideStoryForVideo();
         ensureVideoLoaded(item);
@@ -718,11 +820,12 @@
         if (artworkSlide) artworkSlide.scrollTop = 0;
         triggerStoryReveal();
         updateArrowsAndMeta();
-        updateUrl(PA_SERIES_URL + '/' + item.slug);
+        updateUrl(PA_SERIES_URL + '/' + (item.urlSlug || item.slug));
     }
 
     function closeModal() {
         if (!state.open) return;
+        clearWindTransition();
         resetVideo(false);
         resetZoom(true);
         state.open = false;
@@ -770,11 +873,85 @@
         }
         if (
             e.target.closest('#pa-modal-body') &&
-            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-zoom-controls, .pa-story-col, .pa-video-player, .pa-slide-arrow')
+            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-zoom-controls, .pa-story-col, .pa-video-player, .pa-slide-arrow, .pa-work-nav-btn')
         ) {
             closeModal();
         }
     });
+
+    if (workPrevBtn) {
+        workPrevBtn.addEventListener('click', function () {
+            stepArtwork(-1);
+        });
+    }
+
+    if (workNextBtn) {
+        workNextBtn.addEventListener('click', function () {
+            stepArtwork(1);
+        });
+    }
+
+    // 1x boyutundayken (zoom kapalı ve açıklama sütunu kaydırılmıyorken) tek seferlik dikey kaydırma / dokunmatik sürükleme
+    function canScrollVerticallyInDir(el, deltaY) {
+        if (!el || el.scrollHeight <= el.clientHeight + 2) return false;
+        if (deltaY > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+        if (deltaY < 0) return el.scrollTop > 2;
+        return false;
+    }
+
+    if (detailView) {
+        detailView.addEventListener('wheel', function (e) {
+            if (!state.open || state.view !== 'detail' || state.media !== 'artwork') return;
+            if (zoom.scale > MIN_ZOOM + 0.01) return;
+            if (Math.abs(e.deltaY) < 24) return;
+            // Sağ açıklama sütunu kendi içinde kaydırılıyorsa engelleme
+            if (e.target.closest('.pa-story-col') && canScrollVerticallyInDir(storyCol, e.deltaY)) return;
+            // Görsel üzerinde yukarı tekerlek hareketi 1x->zoom-in için ayrılır
+            if (e.target.closest('#pa-artwork-frame') && e.deltaY < 0) return;
+
+            e.preventDefault();
+            stepArtwork(e.deltaY > 0 ? 1 : -1);
+        }, { passive: false });
+
+        let touchSwipeStartX = 0;
+        let touchSwipeStartY = 0;
+        let touchSwipeValid = false;
+
+        detailView.addEventListener('touchstart', function (e) {
+            if (!state.open || state.view !== 'detail' || state.media !== 'artwork') {
+                touchSwipeValid = false;
+                return;
+            }
+            if (e.touches.length !== 1 || zoom.scale > MIN_ZOOM + 0.01) {
+                touchSwipeValid = false;
+                return;
+            }
+            if (e.target.closest('.pa-zoom-controls, .pa-video-controls, .pa-work-nav-btn, .pa-slide-arrow')) {
+                touchSwipeValid = false;
+                return;
+            }
+            touchSwipeStartX = e.touches[0].clientX;
+            touchSwipeStartY = e.touches[0].clientY;
+            touchSwipeValid = true;
+        }, { passive: true });
+
+        detailView.addEventListener('touchend', function (e) {
+            if (!touchSwipeValid || !e.changedTouches || !e.changedTouches.length) return;
+            touchSwipeValid = false;
+            if (zoom.scale > MIN_ZOOM + 0.01 || state.media !== 'artwork') return;
+
+            const dx = e.changedTouches[0].clientX - touchSwipeStartX;
+            const dy = e.changedTouches[0].clientY - touchSwipeStartY;
+            if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+
+            const dir = dy < 0 ? 1 : -1; // Yukarı sürükle -> sonraki eser, aşağı sürükle -> önceki eser
+            if (e.target.closest('.pa-story-col') && canScrollVerticallyInDir(storyCol, dir)) return;
+            if (artworkSlide && artworkSlide.scrollHeight > artworkSlide.clientHeight + 2 && !e.target.closest('#pa-artwork-frame')) {
+                if (canScrollVerticallyInDir(artworkSlide, dir)) return;
+            }
+            stepArtwork(dir);
+        }, { passive: true });
+    }
 
     // --- ESER ZOOM & PAN KONTROLLERİ (1x - 3.5x) ---
     if (zoomInBtn) {
@@ -809,10 +986,12 @@
             document.body.classList.remove('pa-zoom-hover');
         });
 
-        // Fare tekerleği ile imleç odaklı akıcı yakınlaştırma
+        // Fare tekerleği ile imleç odaklı akıcı yakınlaştırma (1x iken aşağı tekerlek sonraki esere geçebilir)
         artworkFrame.addEventListener('wheel', function (e) {
             if (!state.open || state.view !== 'detail' || state.media !== 'artwork') return;
+            if (zoom.scale <= MIN_ZOOM + 0.01 && e.deltaY > 0) return;
             e.preventDefault();
+            e.stopPropagation();
             const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
             setZoom(zoom.scale * factor, e.clientX, e.clientY, true);
             if (zoom.scale > MIN_ZOOM + 0.01) {
@@ -969,6 +1148,12 @@
         if (e.key === 'Escape') {
             e.preventDefault();
             closeModal();
+        } else if (state.view === 'detail' && e.key === 'ArrowUp') {
+            e.preventDefault();
+            stepArtwork(-1);
+        } else if (state.view === 'detail' && e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepArtwork(1);
         } else if (state.view === 'detail' && e.key === 'ArrowRight') {
             goToTimelapse();
         } else if (state.view === 'detail' && e.key === 'ArrowLeft') {
@@ -1063,13 +1248,13 @@
         if (clean === 'series' || clean === 'projects/Primitivist-Anadolu') {
             return { view: 'gallery' };
         }
-        const shortSlug = clean.replace(/^projects\/Primitivist-Anadolu\//i, '');
+        const shortSlug = clean.replace(/^projects\/Primitivist-Anadolu\//i, '').toLowerCase();
         for (let i = 0; i < PA_ARTWORKS.length; i++) {
             const item = PA_ARTWORKS[i];
-            if (shortSlug === item.slug) {
+            if (shortSlug === item.slug.toLowerCase() || (item.urlSlug && shortSlug === item.urlSlug.toLowerCase())) {
                 return { view: 'detail', slug: item.slug, media: 'artwork' };
             }
-            if (item.timelapseSlug && shortSlug === item.timelapseSlug) {
+            if (item.timelapseSlug && shortSlug === item.timelapseSlug.toLowerCase()) {
                 return { view: 'detail', slug: item.slug, media: 'timelapse' };
             }
         }
