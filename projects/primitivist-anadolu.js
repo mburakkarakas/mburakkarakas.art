@@ -15,6 +15,7 @@
             slug: 'ala-koylu',
             title: 'AlaKöylü',
             cover: '/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü-kapak.png',
+            coverCanvas: 'standard',
             artwork: '/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü.png',
             video: '/projects/Primitivist-Anadolu/AlaKöylü/ala-köylü-timelapse.mp4',
             timelapseSlug: 'ala-koylu-timelapse'
@@ -23,6 +24,7 @@
             slug: 'hatun',
             title: 'Hatun',
             cover: '/projects/Primitivist-Anadolu/Hatun/hatun-kapak.png',
+            coverCanvas: 'tall',
             artwork: '/projects/Primitivist-Anadolu/Hatun/hatun.png',
             video: '/projects/Primitivist-Anadolu/Hatun/hatun-timelapse.mp4',
             timelapseSlug: 'hatun-timelapse'
@@ -31,6 +33,7 @@
             slug: 'lazuri',
             title: 'Lazuri',
             cover: '/projects/Primitivist-Anadolu/Lazuri/lazuri-kapak.png',
+            coverCanvas: 'tall',
             artwork: '/projects/Primitivist-Anadolu/Lazuri/lazuri.png',
             video: '/projects/Primitivist-Anadolu/Lazuri/lazuri-timelapse.mp4',
             timelapseSlug: 'lazuri-timelapse'
@@ -39,6 +42,7 @@
             slug: 'munzur',
             title: 'Munzur',
             cover: '/projects/Primitivist-Anadolu/Munzur/munzur-kapak.png',
+            coverCanvas: 'standard',
             artwork: '/projects/Primitivist-Anadolu/Munzur/munzur.png',
             video: null, // İleride '/projects/Primitivist-Anadolu/Munzur/munzur-timelapse.mp4' eklendiğinde otomatik aktif olur
             timelapseSlug: null // İleride 'munzur-timelapse'
@@ -206,24 +210,66 @@
         timeDisplayEl.textContent = formatTime(ratio * dur) + ' / ' + formatTime(dur);
     }
 
-    // Kapak kartlarını DOM'a yerleştir (Logo/ listelenmez)
+    let staggerTimer = null;
+
+    function triggerGalleryStagger() {
+        if (staggerTimer) {
+            clearTimeout(staggerTimer);
+            staggerTimer = null;
+        }
+        galleryGrid.classList.remove('is-entering');
+        void galleryGrid.offsetWidth;
+        galleryGrid.classList.add('is-entering');
+        staggerTimer = setTimeout(function () {
+            galleryGrid.classList.remove('is-entering');
+            staggerTimer = null;
+        }, 900);
+    }
+
+    // Kapak kartlarını DOM'a yerleştir (Logo/ listelenmez; ~90ms kademeli giriş)
     function buildGallery() {
         galleryGrid.innerHTML = '';
-        PA_ARTWORKS.forEach(function (item) {
+        PA_ARTWORKS.forEach(function (item, idx) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'pa-cover-card';
+            btn.style.setProperty('--pa-delay', (idx * 90) + 'ms');
             btn.setAttribute('aria-label', item.title);
+
+            const stage = document.createElement('div');
+            stage.className = 'pa-cover-stage';
+
+            const frame = document.createElement('div');
+            frame.className = 'pa-cover-frame';
 
             const img = document.createElement('img');
             img.className = 'pa-cover-img';
             img.src = safeUrl(item.cover);
             img.alt = item.title;
+            img.setAttribute('data-canvas', item.coverCanvas || 'standard');
             img.loading = 'lazy';
             img.decoding = 'async';
             img.setAttribute('draggable', 'false');
 
-            btn.appendChild(img);
+            frame.appendChild(img);
+            stage.appendChild(frame);
+
+            const caption = document.createElement('div');
+            caption.className = 'pa-cover-caption';
+
+            const idxSpan = document.createElement('span');
+            idxSpan.className = 'pa-cover-index';
+            idxSpan.textContent = '0' + (idx + 1);
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'pa-cover-title';
+            titleSpan.textContent = item.title;
+
+            caption.appendChild(idxSpan);
+            caption.appendChild(titleSpan);
+
+            btn.appendChild(stage);
+            btn.appendChild(caption);
             btn.addEventListener('click', function () {
                 openArtwork(item.slug, 'artwork', false);
             });
@@ -279,6 +325,7 @@
         detailView.hidden = true;
         slideTrack.classList.remove('is-timelapse');
         updateArrowsAndMeta();
+        triggerGalleryStagger();
 
         if (!skipUrlUpdate) {
             updateUrl(PA_SERIES_URL);

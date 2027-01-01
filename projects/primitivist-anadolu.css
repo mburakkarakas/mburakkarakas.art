@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PRIMITIVIST ANADOLU — VİTRİN, MODAL VE ÖZEL VİDEO KONTROLLERİ
+   PRIMITIVIST ANADOLU — VİTRİN, KESKİN DİKEY GALERİ VE ÖZEL VİDEO KONTROLLERİ
    mobile.css ve mevcut site kurallarına dokunmadan /projects için izole stil.
    ========================================================================== */
 
@@ -17,42 +17,59 @@ body.pa-modal-open {
     overflow: hidden !important;
 }
 
-/* --- 1. /projects VİTRİN KARTI --- */
+/* --- 1. /projects VİTRİN KARTI (KESKİN KÖŞE, YÜKSEK KONTRAST, #cc0000 HOVER) --- */
 .pa-showcase-section {
     padding-top: 120px;
 }
 
 .pa-showcase-card {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: clamp(28px, 4.5vw, 56px);
     width: 100%;
     max-width: 980px;
-    padding: clamp(26px, 4vw, 46px) clamp(24px, 4.5vw, 52px);
+    padding: clamp(28px, 4.2vw, 48px) clamp(26px, 4.5vw, 54px);
     box-sizing: border-box;
-    background: rgba(12, 12, 12, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 18px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    border-radius: 0;
+    background: linear-gradient(135deg, #191919 0%, #101010 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     cursor: pointer;
     text-align: left;
     color: #fff;
-    transition: border-color 0.4s ease, background-color 0.4s ease, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
+    transition: border-color 0.4s ease, background 0.4s ease, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
     -webkit-tap-highlight-color: transparent;
+}
+
+.pa-showcase-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 22% 50%, rgba(204, 0, 0, 0.16), transparent 62%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
 }
 
 .pa-showcase-card:hover,
 .pa-showcase-card:focus-visible {
-    border-color: rgba(204, 0, 0, 0.7);
-    background: rgba(22, 8, 8, 0.82);
-    transform: translateY(-4px);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 28px rgba(204, 0, 0, 0.18);
+    border-color: var(--pa-red);
+    background: linear-gradient(135deg, #211212 0%, #140b0b 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(204, 0, 0, 0.45), 0 0 34px rgba(204, 0, 0, 0.22);
     outline: none;
 }
 
+.pa-showcase-card:hover::before,
+.pa-showcase-card:focus-visible::before {
+    opacity: 1;
+}
+
 .pa-showcase-logo-wrap {
+    position: relative;
+    z-index: 1;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
@@ -65,15 +82,19 @@ body.pa-modal-open {
     max-width: 100%;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.75));
-    transition: transform 0.45s ease;
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.9));
+    transition: transform 0.45s ease, filter 0.45s ease;
 }
 
-.pa-showcase-card:hover .pa-showcase-logo {
-    transform: scale(1.03);
+.pa-showcase-card:hover .pa-showcase-logo,
+.pa-showcase-card:focus-visible .pa-showcase-logo {
+    transform: scale(1.025);
+    filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.95));
 }
 
 .pa-showcase-desc-wrap {
+    position: relative;
+    z-index: 1;
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -84,10 +105,10 @@ body.pa-modal-open {
 .pa-showcase-desc {
     margin: 0;
     font-family: 'Rajdhani', sans-serif;
-    font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+    font-size: clamp(1.06rem, 1.45vw, 1.34rem);
     font-weight: 500;
     line-height: 1.62;
-    color: #e4e4e4;
+    color: #f2f2f2;
     max-width: 52ch;
     letter-spacing: 0.015em;
 }
@@ -100,7 +121,7 @@ body.pa-modal-open {
     height: 100vh;
     height: 100dvh;
     z-index: 10020;
-    background: rgba(0, 0, 0, 0.94);
+    background: rgba(0, 0, 0, 0.95);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     display: flex;
@@ -148,17 +169,17 @@ body.pa-modal-open {
     gap: 8px;
     min-height: 44px;
     padding: 8px 18px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 0;
     color: #fff;
     font-family: 'Rajdhani', sans-serif;
     font-size: 0.98rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
     touch-action: manipulation;
 }
 
@@ -177,9 +198,9 @@ body.pa-modal-open {
     font-family: 'Rajdhani', sans-serif;
     font-size: clamp(0.95rem, 1.5vw, 1.15rem);
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.78);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
@@ -190,9 +211,9 @@ body.pa-modal-open {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.06);
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.05);
     color: #fff;
     font-size: 1.75rem;
     line-height: 1;
@@ -201,7 +222,7 @@ body.pa-modal-open {
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.3s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
     touch-action: manipulation;
 }
 
@@ -209,7 +230,6 @@ body.pa-modal-open {
 .pa-close-btn:focus-visible {
     background: var(--pa-red);
     border-color: var(--pa-red);
-    transform: rotate(90deg);
     outline: none;
 }
 
@@ -220,18 +240,39 @@ body.pa-modal-open {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 clamp(14px, 3.5vw, 44px) clamp(16px, 3dvh, 32px);
+    padding: 0 clamp(14px, 3.5vw, 44px) 6px;
     box-sizing: border-box;
     overflow: hidden;
 }
 
-/* --- 3. ADIM 1: 4 ESER KAPAK GALERİSİ --- */
+/* Alt köşe program bilgisi (hem seçme hem detay görünümünde görünür) */
+.pa-modal-footer {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 6px clamp(16px, 3.5vw, 36px) clamp(10px, 1.8dvh, 16px);
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.pa-software-credit {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(0.76rem, 1vw, 0.88rem);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.52);
+    white-space: nowrap;
+}
+
+/* --- 3. ADIM 1: KESKİN KÖŞELİ, EŞİT DİKEY KAPAK KARTLARI & STAGGER --- */
 .pa-gallery-view {
     width: 100%;
-    max-width: 1320px;
+    max-width: 1340px;
     max-height: 100%;
     overflow-y: auto;
-    padding: 12px 4px;
+    padding: 10px 4px;
     box-sizing: border-box;
 }
 
@@ -240,56 +281,177 @@ body.pa-modal-open {
 }
 
 .pa-gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(14px, 2.2vw, 28px);
-    align-items: center;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(12px, 1.6vw, 20px);
     width: 100%;
+    box-sizing: border-box;
+}
+
+@keyframes pa-card-stagger {
+    0% {
+        opacity: 0;
+        transform: translate3d(-16px, 14px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.pa-gallery-grid.is-entering .pa-cover-card {
+    animation: pa-card-stagger 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--pa-delay, 0ms) both;
 }
 
 .pa-cover-card {
     position: relative;
-    display: block;
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    height: clamp(320px, 56dvh, 500px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
     padding: 0;
-    background: #080808;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0;
     overflow: hidden;
     cursor: pointer;
-    transition: border-color 0.45s ease, box-shadow 0.45s ease, transform 0.45s ease;
+    text-align: left;
+    transition: flex-grow 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.45s ease,
+                box-shadow 0.45s ease,
+                opacity 0.45s ease,
+                background-color 0.45s ease;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
 }
 
-.pa-cover-card:hover,
-.pa-cover-card:focus-visible {
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.85);
-    transform: translateY(-4px);
-    outline: none;
+/* Kapak sahnesi: container-type: size ile 4:3 iç çerçeve her kart genişliğinde tam sığar */
+.pa-cover-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    container-type: size;
+    overflow: hidden;
 }
 
-/* Masaüstü: about sayfasındaki birebir koyu görsel filtresi + 0.45s ease geçiş */
+/* 4 kapağın tamamını AlaKöylü & Munzur (2480x1860 = 4:3) ölçüsünde kırpılmasız eşitler */
+.pa-cover-frame {
+    width: min(100cqw, calc(100cqh * 4 / 3));
+    height: min(100cqh, calc(100cqw * 3 / 4));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+}
+
+/* Masaüstü varsayılan: about sayfasındaki birebir koyu görsel filtresi + 0.45s ease */
 .pa-cover-img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
     object-fit: contain;
     filter: grayscale(100%) opacity(0.2);
     transition: filter 0.45s ease, transform 0.45s ease;
 }
 
-.pa-cover-card:hover .pa-cover-img,
-.pa-cover-card:focus-visible .pa-cover-img {
-    filter: grayscale(0%) opacity(1);
-    transform: scale(1.02);
+/* Hatun & Lazuri (2480x3508 tuvaldeki 1850x1250 çizim kutusunu üst/alt siyah boşluktan arındırıp birebir eşitler) */
+.pa-cover-img[data-canvas="tall"] {
+    object-fit: cover;
+    object-position: 50% 28.8%;
 }
 
-/* Dokunmatik cihazlar (hover yok): ilk bakışta seçilebilir görünüm */
+/* Alt tipografik başlık şeridi (#cc0000 ince üst çizgili) */
+.pa-cover-caption {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0.92), rgba(0, 0, 0, 0.98));
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease, border-top-color 0.45s ease;
+}
+
+.pa-cover-index {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--pa-red);
+}
+
+.pa-cover-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Masaüstü hover: komşu kartlar yanlara açılır, seçili kart genişler & tam renge döner */
+@media (hover: hover) and (pointer: fine) {
+    .pa-gallery-grid:hover .pa-cover-card {
+        flex-grow: 0.78;
+        opacity: 0.82;
+    }
+
+    .pa-gallery-grid .pa-cover-card:hover,
+    .pa-gallery-grid .pa-cover-card:focus-visible {
+        flex-grow: 2.25;
+        opacity: 1;
+        border-color: var(--pa-red);
+        box-shadow: 0 0 0 1px rgba(204, 0, 0, 0.45), 0 22px 52px rgba(0, 0, 0, 0.92), 0 0 28px rgba(204, 0, 0, 0.22);
+        outline: none;
+    }
+
+    .pa-cover-card:hover .pa-cover-img,
+    .pa-cover-card:focus-visible .pa-cover-img {
+        filter: grayscale(0%) opacity(1);
+    }
+
+    .pa-cover-card:hover .pa-cover-caption,
+    .pa-cover-card:focus-visible .pa-cover-caption {
+        opacity: 1;
+        transform: translateY(0);
+        border-top-color: var(--pa-red);
+    }
+}
+
+/* Dokunmatik ekranlar: grayscale(35%) opacity(0.75) görünümü ve okunaklı başlık */
 @media (hover: none) and (pointer: coarse) {
     .pa-cover-img {
         filter: grayscale(35%) opacity(0.75);
+    }
+
+    .pa-cover-caption {
+        opacity: 1;
+        transform: none;
+        border-top-color: rgba(204, 0, 0, 0.55);
+    }
+
+    .pa-cover-card:active,
+    .pa-cover-card:focus-visible {
+        border-color: var(--pa-red);
+        outline: none;
     }
 
     .pa-cover-card:active .pa-cover-img,
@@ -384,7 +546,7 @@ body.pa-modal-open {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: 0;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -420,9 +582,9 @@ body.pa-modal-open {
     flex: 0 0 auto;
     width: 50px;
     height: 50px;
-    border-radius: 50%;
+    border-radius: 0;
     border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(14, 14, 14, 0.82);
+    background: rgba(14, 14, 14, 0.86);
     color: #fff;
     font-size: 1.4rem;
     display: flex;
@@ -439,7 +601,7 @@ body.pa-modal-open {
 .pa-slide-arrow:focus-visible {
     background: var(--pa-red);
     border-color: var(--pa-red);
-    transform: scale(1.08);
+    transform: scale(1.06);
     outline: none;
 }
 
@@ -467,8 +629,8 @@ body.pa-modal-open {
     max-width: 100%;
     max-height: 100%;
     background: #050505;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0;
     overflow: hidden;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
 }
@@ -480,7 +642,7 @@ body.pa-modal-open {
     justify-content: center;
     min-height: 0;
     max-width: 100%;
-    max-height: calc(100dvh - 175px);
+    max-height: calc(100dvh - 205px);
     background: #000;
     cursor: pointer;
 }
@@ -490,7 +652,7 @@ body.pa-modal-open {
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: calc(100dvh - 175px);
+    max-height: calc(100dvh - 205px);
     object-fit: contain;
     background: #000;
 }
@@ -501,7 +663,7 @@ body.pa-modal-open {
     height: 64px;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.85);
-    background: rgba(204, 0, 0, 0.86);
+    background: rgba(204, 0, 0, 0.88);
     color: #fff;
     display: flex;
     align-items: center;
@@ -624,8 +786,8 @@ body.pa-modal-open {
     width: 38px;
     height: 38px;
     flex-shrink: 0;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.04);
     color: #fff;
     display: flex;
@@ -736,8 +898,8 @@ body.pa-modal-open {
         align-items: center;
         text-align: center;
         gap: clamp(18px, 4.5vw, 26px);
-        padding: clamp(20px, 5.5vw, 30px) clamp(16px, 5vw, 24px);
-        border-radius: 14px;
+        padding: clamp(22px, 5.5vw, 30px) clamp(16px, 5vw, 24px);
+        border-radius: 0;
     }
 
     .pa-showcase-card:hover {
@@ -773,12 +935,41 @@ body.pa-modal-open {
     }
 
     .pa-modal-body {
-        padding: 0 12px 14px;
+        padding: 0 12px 6px;
     }
 
+    .pa-modal-footer {
+        padding: 4px 14px 10px;
+    }
+
+    /* Dikey mobilde alt alta tam genişlikli keskin kartlar (sıfır taşma) */
     .pa-gallery-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pa-cover-card {
+        flex: none;
+        width: 100%;
+        height: auto;
+    }
+
+    .pa-cover-stage {
+        container-type: normal;
+        padding: 10px 10px 6px;
+    }
+
+    .pa-cover-frame {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+    }
+
+    .pa-cover-caption {
+        opacity: 1;
+        transform: none;
+        padding: 10px 12px;
+        border-top-color: rgba(204, 0, 0, 0.5);
     }
 
     /* Detay görünümü: sahne üstte tam genişlik, sağ/sol oklar altta ortalı */
@@ -786,14 +977,14 @@ body.pa-modal-open {
         flex-wrap: wrap;
         align-content: stretch;
         justify-content: center;
-        gap: 10px 18px;
+        gap: 8px 18px;
     }
 
     .pa-viewport-mask {
         order: 1;
         flex: 1 1 100%;
         width: 100%;
-        height: calc(100% - 60px);
+        height: calc(100% - 58px);
     }
 
     .pa-detail-view.no-video .pa-viewport-mask {
@@ -809,7 +1000,7 @@ body.pa-modal-open {
 
     .pa-video-wrap,
     .pa-video-el {
-        max-height: calc(100dvh - 235px);
+        max-height: calc(100dvh - 260px);
     }
 
     .pa-video-controls {
@@ -831,10 +1022,6 @@ body.pa-modal-open {
 }
 
 @media (max-width: 380px) {
-    .pa-gallery-grid {
-        gap: 10px;
-    }
-
     .pa-controls-left,
     .pa-controls-right {
         gap: 6px;
@@ -870,12 +1057,41 @@ body.pa-modal-open {
     }
 
     .pa-modal-body {
-        padding: 0 18px 10px;
+        padding: 0 18px 4px;
     }
 
+    .pa-modal-footer {
+        padding: 2px 18px 6px;
+    }
+
+    /* Yatay telefonda yan yana 4 kart veya yatay kaydırma */
     .pa-gallery-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    .pa-cover-card {
+        flex: 1 1 0;
+        height: clamp(190px, 60dvh, 270px);
+    }
+
+    .pa-cover-stage {
+        container-type: size;
+        padding: 6px;
+    }
+
+    .pa-cover-frame {
+        width: min(100cqw, calc(100cqh * 4 / 3));
+        height: min(100cqh, calc(100cqw * 3 / 4));
+        aspect-ratio: auto;
+    }
+
+    .pa-cover-caption {
+        padding: 6px 8px;
+    }
+
+    .pa-cover-title {
+        font-size: 0.82rem;
     }
 
     .pa-detail-view {
@@ -896,7 +1112,7 @@ body.pa-modal-open {
 
     .pa-video-wrap,
     .pa-video-el {
-        max-height: calc(100dvh - 135px);
+        max-height: calc(100dvh - 160px);
     }
 
     .pa-video-controls {
