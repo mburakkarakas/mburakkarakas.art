@@ -15,6 +15,7 @@
             slug: 'ala-koylu',
             urlSlug: 'ala-koylu',
             title: 'AlaKöylü',
+            year: 2026,
             storyTitle: 'On the Trail of Journey and Migration',
             storyParagraphs: [
                 "Ala Köylü is a character shaped by stories of migration stretching from Anatolia to Istanbul and the feeling of being caught between two worlds. The plain habits of rural life, along with both curiosity and estrangement toward the metropolis, form the foundation of the character's visual world.",
@@ -30,6 +31,7 @@
             slug: 'hatun',
             urlSlug: 'Hatun',
             title: 'Hatun',
+            year: 2026,
             storyTitle: 'On the Trail of Soil and Patience',
             storyParagraphs: [
                 "Hatun is a character shaped by the everyday life of rural Anatolia, the quiet bond formed with nature, and the traditional female figure. The plain texture of the steppe, the slow cycle of the seasons, and a life tied to the soil form the foundation of the character's visual world.",
@@ -45,6 +47,7 @@
             slug: 'lazuri',
             urlSlug: 'Lazuri',
             title: 'Lazuri',
+            year: 2026,
             storyTitle: 'On the Trail of Tea and Labor',
             storyParagraphs: [
                 "Lazuri is a character shaped by the distinctive geography and everyday living culture of the Black Sea region. The green of the tea gardens, the humid mountain slopes, and agricultural life sustained across generations form the foundation of the character's visual world.",
@@ -61,6 +64,7 @@
             slug: 'munzur',
             urlSlug: 'Munzur',
             title: 'Munzur',
+            year: 2026,
             storyTitle: 'On the Trail of Water and Freedom',
             storyParagraphs: [
                 "Munzur is a character shaped by the steep mountains, fierce rivers, and ancient nature narratives of Eastern Anatolia. The harsh climate of the geography, the energy of surging waters, and a free spirit formed in close contact with nature form the foundation of the character's visual world.",
@@ -116,6 +120,15 @@
     const metaEl = document.getElementById('pa-topbar-meta');
     const galleryView = document.getElementById('pa-gallery-view');
     const galleryGrid = document.getElementById('pa-gallery-grid');
+    const searchBox = document.getElementById('pa-search-box');
+    const searchToggleBtn = document.getElementById('pa-search-toggle');
+    const searchInput = document.getElementById('pa-search-input');
+    const yearFilterEl = document.getElementById('pa-year-filter');
+    const yearTriggerBtn = document.getElementById('pa-year-trigger');
+    const yearLabelEl = document.getElementById('pa-year-label');
+    const yearMenuEl = document.getElementById('pa-year-menu');
+    const emptyStateEl = document.getElementById('pa-empty-state');
+    const detailYearEl = document.getElementById('pa-detail-year');
     const detailView = document.getElementById('pa-detail-view');
     const slideTrack = document.getElementById('pa-slide-track');
     const artworkSlide = modalEl.querySelector('.pa-slide-artwork');
@@ -252,8 +265,28 @@
         media: 'artwork', // 'artwork' | 'timelapse'
         loadedVideoSrc: null,
         lastVolume: 1,
-        isSeeking: false
+        isSeeking: false,
+        searchOpen: false,
+        searchQuery: '',
+        selectedYear: 'ALL',
+        yearMenuOpen: false
     };
+
+    function normalizeSearchText(str) {
+        return String(str || '')
+            .replace(/İ/g, 'i')
+            .replace(/I/g, 'i')
+            .replace(/ı/g, 'i')
+            .replace(/[Öö]/g, 'o')
+            .replace(/[Üü]/g, 'u')
+            .replace(/[Şş]/g, 's')
+            .replace(/[Çç]/g, 'c')
+            .replace(/[Ğğ]/g, 'g')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
 
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 3.5;
@@ -507,16 +540,130 @@
     }
 
     let galleryBuilt = false;
+    let galleryCardPairs = [];
 
     // Kapak kartlarını DOM'a yerleştir (Logo/ listelenmez; modal ilk açıldığında yüklenir)
     function ensureGalleryBuilt() {
         if (galleryBuilt) return;
         galleryBuilt = true;
+        buildYearFilterOptions();
         buildGallery();
+    }
+
+    // Benzersiz yılları (2026+) artan sırayla dinamik oluştur
+    function buildYearFilterOptions() {
+        if (!yearMenuEl) return;
+        const uniqueYears = Array.from(new Set(
+            PA_ARTWORKS
+                .map(function (a) { return Number(a.year); })
+                .filter(function (y) { return isFinite(y) && y >= 2026; })
+        )).sort(function (a, b) { return a - b; });
+
+        const options = ['ALL'].concat(uniqueYears.map(String));
+        yearMenuEl.innerHTML = '';
+
+        options.forEach(function (val) {
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.className = 'pa-year-option' + (val === state.selectedYear ? ' is-selected' : '');
+            optBtn.setAttribute('role', 'option');
+            optBtn.setAttribute('data-year', val);
+            optBtn.setAttribute('aria-selected', val === state.selectedYear ? 'true' : 'false');
+            optBtn.textContent = val;
+            optBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setSelectedYear(val);
+                closeYearMenu();
+            });
+            yearMenuEl.appendChild(optBtn);
+        });
+    }
+
+    function openYearMenu() {
+        if (!yearFilterEl || !yearMenuEl || !yearTriggerBtn) return;
+        state.yearMenuOpen = true;
+        yearFilterEl.classList.add('is-open');
+        yearMenuEl.hidden = false;
+        yearTriggerBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeYearMenu() {
+        if (!yearFilterEl || !yearMenuEl || !yearTriggerBtn) return;
+        state.yearMenuOpen = false;
+        yearFilterEl.classList.remove('is-open');
+        yearMenuEl.hidden = true;
+        yearTriggerBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function setSelectedYear(val) {
+        state.selectedYear = val || 'ALL';
+        if (yearLabelEl) yearLabelEl.textContent = state.selectedYear;
+        if (yearFilterEl) {
+            yearFilterEl.classList.toggle('has-selection', state.selectedYear !== 'ALL');
+        }
+        if (yearMenuEl) {
+            const opts = yearMenuEl.querySelectorAll('.pa-year-option');
+            for (let i = 0; i < opts.length; i++) {
+                const isSel = opts[i].getAttribute('data-year') === state.selectedYear;
+                opts[i].classList.toggle('is-selected', isSel);
+                opts[i].setAttribute('aria-selected', isSel ? 'true' : 'false');
+            }
+        }
+        applyGalleryFilters();
+    }
+
+    function openSearch() {
+        if (!searchBox || !searchInput || !searchToggleBtn) return;
+        closeYearMenu();
+        state.searchOpen = true;
+        searchBox.classList.add('is-open');
+        searchToggleBtn.setAttribute('aria-expanded', 'true');
+        searchInput.tabIndex = 0;
+        requestAnimationFrame(function () {
+            searchInput.focus();
+        });
+    }
+
+    function closeSearch(clearText) {
+        if (!searchBox || !searchInput || !searchToggleBtn) return;
+        state.searchOpen = false;
+        searchBox.classList.remove('is-open');
+        searchToggleBtn.setAttribute('aria-expanded', 'false');
+        searchInput.tabIndex = -1;
+        searchInput.blur();
+        if (clearText) {
+            searchInput.value = '';
+            state.searchQuery = '';
+            applyGalleryFilters();
+        }
+    }
+
+    function applyGalleryFilters() {
+        if (!galleryGrid) return;
+        const normQuery = normalizeSearchText(state.searchQuery);
+        const yearFilter = state.selectedYear;
+        const isFiltering = Boolean(normQuery || yearFilter !== 'ALL');
+        let matchCount = 0;
+
+        for (let i = 0; i < galleryCardPairs.length; i++) {
+            const pair = galleryCardPairs[i];
+            const item = pair.item;
+            const yearOk = yearFilter === 'ALL' || String(item.year || '') === yearFilter;
+            const textOk = !normQuery || pair.haystack.indexOf(normQuery) !== -1;
+            const visible = yearOk && textOk;
+            pair.el.classList.toggle('is-filtered-out', !visible);
+            if (visible) matchCount++;
+        }
+
+        galleryGrid.classList.toggle('is-filtered', isFiltering && matchCount < PA_ARTWORKS.length);
+        if (emptyStateEl) {
+            emptyStateEl.hidden = matchCount > 0;
+        }
     }
 
     function buildGallery() {
         galleryGrid.innerHTML = '';
+        galleryCardPairs = [];
         PA_ARTWORKS.forEach(function (item, idx) {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -562,7 +709,17 @@
                 openArtwork(item.slug, 'artwork', false);
             });
             galleryGrid.appendChild(btn);
+
+            const haystack = normalizeSearchText([
+                item.title,
+                item.slug,
+                item.year,
+                item.storyTitle,
+                Array.isArray(item.storyParagraphs) ? item.storyParagraphs.join(' ') : ''
+            ].join(' '));
+            galleryCardPairs.push({ item: item, el: btn, haystack: haystack });
         });
+        applyGalleryFilters();
     }
 
     function updateArrowsAndMeta() {
@@ -675,10 +832,16 @@
         galleryView.hidden = false;
         galleryView.scrollTop = 0;
         detailView.hidden = true;
+        if (detailYearEl) {
+            detailYearEl.hidden = true;
+            detailYearEl.textContent = '';
+        }
+        closeYearMenu();
         slideTrack.classList.remove('is-timelapse');
         hideStoryForVideo();
         updateArrowsAndMeta();
         syncModalTopbarVisibility();
+        applyGalleryFilters();
         triggerGalleryStagger();
 
         if (!skipUrlUpdate) {
@@ -712,6 +875,15 @@
 
         galleryView.hidden = true;
         detailView.hidden = false;
+        closeYearMenu();
+        if (state.searchOpen) {
+            closeSearch(true);
+        }
+        if (detailYearEl) {
+            const yearStr = item.year ? String(item.year) : '';
+            detailYearEl.textContent = yearStr;
+            detailYearEl.hidden = !yearStr;
+        }
         syncModalTopbarVisibility();
 
         // İki katmanlı rüzgâr süzülmesi: eski eser üstte süzülürken yeni eser arkadan netleşir
@@ -828,6 +1000,12 @@
         clearWindTransition();
         resetVideo(false);
         resetZoom(true);
+        closeYearMenu();
+        closeSearch(true);
+        if (detailYearEl) {
+            detailYearEl.hidden = true;
+            detailYearEl.textContent = '';
+        }
         state.open = false;
         state.view = 'gallery';
         state.currentArtwork = null;
@@ -866,6 +1044,9 @@
 
     // Koyu arka planın dış alanına tıklayınca kapat
     modalEl.addEventListener('click', function (e) {
+        if (state.yearMenuOpen && !e.target.closest('#pa-year-filter')) {
+            closeYearMenu();
+        }
         if (Date.now() < zoom.suppressCloseUntil) return;
         if (e.target === modalEl) {
             closeModal();
@@ -873,11 +1054,39 @@
         }
         if (
             e.target.closest('#pa-modal-body') &&
-            !e.target.closest('.pa-cover-card, .pa-artwork-img, .pa-zoom-controls, .pa-story-col, .pa-video-player, .pa-slide-arrow, .pa-work-nav-btn')
+            !e.target.closest('.pa-cover-card, .pa-gallery-toolbar, .pa-artwork-img, .pa-zoom-controls, .pa-story-col, .pa-video-player, .pa-slide-arrow, .pa-work-nav-btn')
         ) {
             closeModal();
         }
     });
+
+    // Arama ve dinamik yıl filtresi olayları
+    if (searchToggleBtn && searchInput) {
+        searchToggleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (state.searchOpen) {
+                closeSearch(true);
+            } else {
+                openSearch();
+            }
+        });
+
+        searchInput.addEventListener('input', function () {
+            state.searchQuery = searchInput.value;
+            applyGalleryFilters();
+        });
+    }
+
+    if (yearTriggerBtn) {
+        yearTriggerBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (state.yearMenuOpen) {
+                closeYearMenu();
+            } else {
+                openYearMenu();
+            }
+        });
+    }
 
     if (workPrevBtn) {
         workPrevBtn.addEventListener('click', function () {
@@ -1145,10 +1354,25 @@
 
     window.addEventListener('keydown', function (e) {
         if (!state.open) return;
+        const typingInSearch = document.activeElement && document.activeElement === searchInput;
+
         if (e.key === 'Escape') {
             e.preventDefault();
+            if (state.yearMenuOpen) {
+                closeYearMenu();
+                return;
+            }
+            if (state.view === 'gallery' && state.searchOpen) {
+                closeSearch(true);
+                return;
+            }
             closeModal();
-        } else if (state.view === 'detail' && e.key === 'ArrowUp') {
+            return;
+        }
+
+        if (typingInSearch) return;
+
+        if (state.view === 'detail' && e.key === 'ArrowUp') {
             e.preventDefault();
             stepArtwork(-1);
         } else if (state.view === 'detail' && e.key === 'ArrowDown') {

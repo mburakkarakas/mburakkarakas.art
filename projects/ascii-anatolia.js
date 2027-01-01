@@ -15,6 +15,7 @@
             slug: 'ortakoy-mosque',
             name: 'Ortakoy Mosque',
             title: 'Neo-Baroque Architecture // Ortakoy Mosque',
+            searchAliases: 'Ortaköy Camii Istanbul',
             year: '2026',
             cover: '/projects/AsciiAnatolia/Ortaköy Camii/Ortakoy-Camii-Kapak.jpeg',
             video: '/projects/AsciiAnatolia/Ortaköy Camii/Ortakoy-Video.mp4',
@@ -24,6 +25,7 @@
             slug: 'izmir-clock-tower',
             name: 'Izmir Clock Tower',
             title: 'Neo-Classic, Eclectic Architecture // Izmir Clock Tower',
+            searchAliases: 'İzmir Saat Kulesi Konak',
             year: '2026',
             cover: '/projects/AsciiAnatolia/İzmir Saat Kulesi/Izmir-Saat-Kulesi-Kapak.jpeg',
             video: '/projects/AsciiAnatolia/İzmir Saat Kulesi/Izmir-Saat-Kulesi-Video.mp4',
@@ -33,6 +35,7 @@
             slug: 'fountain-of-ahmed-iii',
             name: 'Fountain of Ahmed III',
             title: 'Tulip Period Architecture // Fountain of Ahmed III',
+            searchAliases: '3. Ahmet Çeşmesi III Ahmet Cesmesi',
             year: '2026',
             cover: '/projects/AsciiAnatolia/3. Ahmet Çeşmesi/III-Ahmet-Cesmesi-Kapak.png',
             video: '/projects/AsciiAnatolia/3. Ahmet Çeşmesi/III-Ahmet-Cesmesi-Video.mp4',
@@ -42,6 +45,7 @@
             slug: 'bulgarian-st-stephen-church',
             name: 'Bulgarian St. Stephen Church',
             title: 'Neo-Byzantine Architecture // Bulgarian St. Stephen Church',
+            searchAliases: 'Demir Kilise Sveti Stefan',
             year: '2026',
             cover: '/projects/AsciiAnatolia/Demir Kilise/Demir-Kilise-Kapak.png',
             video: '/projects/AsciiAnatolia/Demir Kilise/Demir-Kilise-Video.mp4',
@@ -51,6 +55,7 @@
             slug: 'st-anthony-of-padua',
             name: 'The Church of St. Anthony of Padua',
             title: 'Venetian Neo-Gothic Architecture // The Church of St. Anthony of Padua',
+            searchAliases: 'Aziz Antuan Kilisesi St Antuan',
             year: '2026',
             cover: '/projects/AsciiAnatolia/Aziz Antuan Kilisesi/Aziz-Antuan-Kapak.png',
             video: '/projects/AsciiAnatolia/Aziz Antuan Kilisesi/Aziz-Antuan-Video.mp4',
@@ -80,6 +85,11 @@
     const nextBtn = document.getElementById('aa-nav-next');
     const modeToggleBtn = document.getElementById('aa-mode-toggle');
     const stackStageEl = document.getElementById('aa-stack-stage');
+    const searchBoxEl = document.getElementById('aa-search-box');
+    const searchToggleBtn = document.getElementById('aa-search-toggle');
+    const searchInputEl = document.getElementById('aa-search-input');
+    const searchCounterEl = document.getElementById('aa-search-counter');
+    const searchEmptyEl = document.getElementById('aa-search-empty');
 
     // Kart içi özel video oynatıcı elemanları
     const videoLayer = document.getElementById('aa-video-layer');
@@ -108,8 +118,31 @@
         isSeeking: false,
         cardsBuilt: false,
         cardEls: [],
-        lastNavAt: 0
+        lastNavAt: 0,
+        searchOpen: false,
+        searchQuery: '',
+        matchedIndices: AA_ARTWORKS.map(function (_, i) { return i; })
     };
+
+    function normalizeSearchText(str) {
+        return String(str || '')
+            .replace(/İ/g, 'i')
+            .replace(/I/g, 'i')
+            .replace(/ı/g, 'i')
+            .replace(/[Öö]/g, 'o')
+            .replace(/[Üü]/g, 'u')
+            .replace(/[Şş]/g, 's')
+            .replace(/[Çç]/g, 'c')
+            .replace(/[Ğğ]/g, 'g')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
+
+    const AA_SEARCH_HAYSTACKS = AA_ARTWORKS.map(function (item) {
+        return normalizeSearchText([item.title, item.name, item.year, item.searchAliases].join(' '));
+    });
 
     function safeUrl(path) {
         return path ? encodeURI(path) : '';
@@ -497,12 +530,99 @@
                 workTitleEl.textContent = item.title;
             }
         }
+        updateSearchCounterUI();
+    }
+
+    function updateSearchCounterUI() {
+        if (!searchCounterEl) return;
+        const normQuery = normalizeSearchText(state.searchQuery);
+        if (!normQuery) {
+            searchCounterEl.hidden = true;
+            searchCounterEl.textContent = '';
+            if (searchEmptyEl) searchEmptyEl.hidden = true;
+            state.cardEls.forEach(function (card) {
+                card.classList.remove('is-search-dimmed');
+            });
+            return;
+        }
+
+        const totalMatched = state.matchedIndices.length;
+        if (totalMatched === 0) {
+            searchCounterEl.textContent = '0 / 0';
+            searchCounterEl.hidden = false;
+            if (searchEmptyEl) searchEmptyEl.hidden = false;
+            state.cardEls.forEach(function (card) {
+                card.classList.add('is-search-dimmed');
+            });
+            return;
+        }
+
+        const pos = state.matchedIndices.indexOf(state.activeIndex);
+        const displayPos = pos !== -1 ? pos + 1 : 1;
+        searchCounterEl.textContent = displayPos + ' / ' + totalMatched;
+        searchCounterEl.hidden = false;
+        if (searchEmptyEl) searchEmptyEl.hidden = true;
+
+        state.cardEls.forEach(function (card, idx) {
+            card.classList.toggle('is-search-dimmed', state.matchedIndices.indexOf(idx) === -1);
+        });
+    }
+
+    function applySearchFilter() {
+        const normQuery = normalizeSearchText(state.searchQuery);
+        if (!normQuery) {
+            state.matchedIndices = AA_ARTWORKS.map(function (_, i) { return i; });
+            updateSearchCounterUI();
+            return;
+        }
+
+        const matches = [];
+        for (let i = 0; i < AA_SEARCH_HAYSTACKS.length; i++) {
+            if (AA_SEARCH_HAYSTACKS[i].indexOf(normQuery) !== -1) {
+                matches.push(i);
+            }
+        }
+        state.matchedIndices = matches;
+
+        if (matches.length > 0 && state.activeIndex !== matches[0]) {
+            selectIndex(matches[0]);
+        } else {
+            updateSearchCounterUI();
+        }
+    }
+
+    function openSearch() {
+        if (!searchBoxEl || !searchInputEl || !searchToggleBtn) return;
+        state.searchOpen = true;
+        searchBoxEl.classList.add('is-open');
+        searchToggleBtn.setAttribute('aria-expanded', 'true');
+        searchInputEl.tabIndex = 0;
+        requestAnimationFrame(function () {
+            searchInputEl.focus();
+        });
+    }
+
+    function closeSearch(clearText) {
+        if (!searchBoxEl || !searchInputEl || !searchToggleBtn) return;
+        state.searchOpen = false;
+        searchBoxEl.classList.remove('is-open');
+        searchToggleBtn.setAttribute('aria-expanded', 'false');
+        searchInputEl.tabIndex = -1;
+        searchInputEl.blur();
+        if (clearText) {
+            searchInputEl.value = '';
+            state.searchQuery = '';
+            applySearchFilter();
+        }
     }
 
     function selectIndex(nextIndex) {
         const total = AA_ARTWORKS.length;
         const wrapped = ((nextIndex % total) + total) % total;
-        if (wrapped === state.activeIndex && state.open) return;
+        if (wrapped === state.activeIndex && state.open) {
+            updateSearchCounterUI();
+            return;
+        }
 
         stopAndExitVideo(true);
         state.activeIndex = wrapped;
@@ -514,6 +634,19 @@
         const now = Date.now();
         if (now - state.lastNavAt < 320) return;
         state.lastNavAt = now;
+
+        const normQuery = normalizeSearchText(state.searchQuery);
+        if (normQuery) {
+            const matches = state.matchedIndices;
+            if (!matches.length) return;
+            const curPos = matches.indexOf(state.activeIndex);
+            const nextPos = curPos === -1
+                ? 0
+                : ((curPos + delta) % matches.length + matches.length) % matches.length;
+            selectIndex(matches[nextPos]);
+            return;
+        }
+
         selectIndex(state.activeIndex + delta);
     }
 
@@ -542,6 +675,7 @@
     function closeModal(skipUrlUpdate) {
         if (!state.open) return;
         stopAndExitVideo(true);
+        closeSearch(true);
         cancelAsciiDecode(workTitleEl);
         state.open = false;
         modalEl.classList.remove('is-open');
@@ -585,6 +719,22 @@
             closeModal(false);
         }
     });
+
+    if (searchToggleBtn && searchInputEl) {
+        searchToggleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (state.searchOpen) {
+                closeSearch(true);
+            } else {
+                openSearch();
+            }
+        });
+
+        searchInputEl.addEventListener('input', function () {
+            state.searchQuery = searchInputEl.value;
+            applySearchFilter();
+        });
+    }
 
     if (prevBtn) {
         prevBtn.addEventListener('click', function () {
@@ -659,14 +809,24 @@
         }
     }, { passive: true });
 
-    // Klavye kısayolları (ESC, Yukarı/Aşağı deste, Sağ/Sol video↔kapak, Boşluk oynat/duraklat)
+    // Klavye kısayolları (ESC önce aramayı kapatır; Yukarı/Aşağı deste, Sağ/Sol video↔kapak, Boşluk oynat/duraklat)
     document.addEventListener('keydown', function (e) {
         if (!state.open) return;
+        const typingInSearch = document.activeElement && document.activeElement === searchInputEl;
 
         if (e.key === 'Escape') {
             e.preventDefault();
+            if (state.searchOpen) {
+                closeSearch(true);
+                return;
+            }
             closeModal(false);
-        } else if (e.key === 'ArrowDown') {
+            return;
+        }
+
+        if (typingInSearch) return;
+
+        if (e.key === 'ArrowDown') {
             e.preventDefault();
             stepCard(1);
         } else if (e.key === 'ArrowUp') {

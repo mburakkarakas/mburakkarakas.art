@@ -299,19 +299,35 @@ body.pa-modal-open {
     overflow: hidden;
 }
 
-/* Alt köşe program bilgisi (hem seçme hem detay görünümünde görünür) */
+/* Alt köşe program bilgisi ve detay görünümü sol alt yıl göstergesi */
 .pa-modal-footer {
     flex: 0 0 auto;
     width: 100%;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: 16px;
     padding: 6px clamp(16px, 3.5vw, 36px) clamp(10px, 1.8dvh, 16px);
     box-sizing: border-box;
     pointer-events: none;
 }
 
+.pa-detail-year {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.72);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pa-detail-year[hidden] {
+    display: none;
+}
+
 .pa-software-credit {
+    margin-left: auto;
     font-family: 'Rajdhani', sans-serif;
     font-size: clamp(0.76rem, 1vw, 0.88rem);
     font-weight: 600;
@@ -331,6 +347,230 @@ body.pa-modal-open {
 }
 
 .pa-gallery-view[hidden] {
+    display: none;
+}
+
+/* Sergi üst araç çubuğu: başlığın sağ çaprazında, 2./3. kart hizasında ferah boşlukla */
+.pa-gallery-toolbar {
+    position: relative;
+    z-index: 8;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding-left: clamp(0px, 28%, 370px);
+    margin-bottom: clamp(22px, 3vh, 32px);
+    box-sizing: border-box;
+}
+
+.pa-search-box {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.pa-search-toggle {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pa-search-toggle:hover,
+.pa-search-toggle:focus-visible,
+.pa-search-box.is-open .pa-search-toggle {
+    color: var(--pa-red);
+    outline: none;
+}
+
+/* Footer (.footer-btn::after) ile birebir alt çizgi animasyonu */
+.pa-search-field {
+    position: relative;
+    width: 0;
+    margin-left: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pa-search-field::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #cc0000;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pa-search-box.is-open .pa-search-field {
+    width: 220px;
+    margin-left: 8px;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.pa-search-box.is-open .pa-search-field::after {
+    width: 100%;
+}
+
+.pa-search-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    color: #ffffff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 6px 2px 7px;
+    box-sizing: border-box;
+    caret-color: var(--pa-red);
+}
+
+.pa-search-input::placeholder {
+    color: rgba(255, 255, 255, 0.42);
+}
+
+/* Keskin köşeli koyu tarih filtresi kutusu (yıllar dinamik üretilir) */
+.pa-year-filter {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.pa-year-trigger {
+    min-width: 84px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(12, 12, 12, 0.92);
+    color: #ffffff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+    touch-action: manipulation;
+}
+
+.pa-year-trigger:hover,
+.pa-year-trigger:focus-visible,
+.pa-year-filter.is-open .pa-year-trigger,
+.pa-year-filter.has-selection .pa-year-trigger {
+    border-color: var(--pa-red);
+    outline: none;
+}
+
+.pa-year-filter.has-selection #pa-year-label {
+    color: var(--pa-red);
+}
+
+.pa-year-caret {
+    font-size: 0.72rem;
+    line-height: 1;
+    transition: transform 0.25s ease;
+}
+
+.pa-year-filter.is-open .pa-year-caret {
+    transform: rotate(180deg);
+}
+
+.pa-year-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    background: rgba(8, 8, 8, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+}
+
+.pa-year-menu[hidden] {
+    display: none;
+}
+
+.pa-year-option {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: none;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.82);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pa-year-option:hover,
+.pa-year-option:focus-visible {
+    background: rgba(204, 0, 0, 0.14);
+    color: #ffffff;
+    outline: none;
+}
+
+.pa-year-option.is-selected {
+    color: var(--pa-red);
+    border-left-color: var(--pa-red);
+    background: rgba(204, 0, 0, 0.1);
+}
+
+.pa-cover-card.is-filtered-out {
+    display: none !important;
+}
+
+.pa-gallery-grid.is-filtered .pa-cover-card {
+    max-width: 420px;
+}
+
+.pa-empty-state {
+    margin: 42px auto 12px;
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.pa-empty-state[hidden] {
     display: none;
 }
 
@@ -1319,12 +1559,55 @@ body.pa-modal-open {
 
     .pa-modal-footer {
         padding: 4px 14px 10px;
+        gap: 10px;
+    }
+
+    .pa-detail-year {
+        font-size: 0.82rem;
+        letter-spacing: 0.14em;
+    }
+
+    .pa-gallery-toolbar {
+        padding-left: 0;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .pa-search-box {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .pa-search-toggle {
+        width: 40px;
+        height: 40px;
+    }
+
+    .pa-search-box.is-open .pa-search-field {
+        width: min(190px, calc(100% - 46px));
+    }
+
+    .pa-year-trigger {
+        min-width: 78px;
+        height: 40px;
+        padding: 0 10px;
+        font-size: 0.86rem;
+    }
+
+    .pa-year-menu {
+        left: auto;
+        right: 0;
     }
 
     /* Dikey mobilde alt alta tam genişlikli keskin kartlar (sıfır taşma) */
     .pa-gallery-grid {
         flex-direction: column;
         gap: 14px;
+    }
+
+    .pa-gallery-grid.is-filtered .pa-cover-card {
+        max-width: 100%;
     }
 
     .pa-cover-card {
@@ -1528,6 +1811,15 @@ body.pa-modal-open {
 
     .pa-modal-footer {
         padding: 2px 18px 6px;
+    }
+
+    .pa-gallery-toolbar {
+        padding-left: clamp(0px, 16%, 120px);
+        margin-bottom: 10px;
+    }
+
+    .pa-search-box.is-open .pa-search-field {
+        width: 170px;
     }
 
     /* Yatay telefonda yan yana 4 kart veya yatay kaydırma */
