@@ -18,24 +18,27 @@ body.pa-modal-open {
     overflow: hidden !important;
 }
 
-/* --- 1. /projects SADE KUTUSUZ PRIMITIVIST ANADOLU LOGO GİRİŞİ --- */
+/* --- 1. /projects SADE KUTUSUZ PRIMITIVIST ANADOLU GİRİŞİ (3D EFEKTSİZ) --- */
 .pa-showcase-section {
     padding-top: 120px;
 }
 
 .pa-showcase-card {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
+    gap: clamp(24px, 4vw, 48px);
+    width: 100%;
+    max-width: 900px;
     padding: 0;
     margin: 0;
-    max-width: 100%;
     box-sizing: border-box;
     border-radius: 0;
     background: transparent;
     border: none;
     box-shadow: none;
     cursor: pointer;
+    text-align: left;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -45,8 +48,9 @@ body.pa-modal-open {
 }
 
 .pa-showcase-logo {
+    flex: 0 0 auto;
     display: block;
-    width: clamp(230px, 32vw, 380px);
+    width: clamp(160px, 21vw, 250px);
     max-width: 100%;
     height: auto;
     object-fit: contain;
@@ -55,10 +59,30 @@ body.pa-modal-open {
     transition: opacity 0.4s ease, filter 0.4s ease;
 }
 
+.pa-showcase-desc {
+    margin: 0;
+    min-width: 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(1.04rem, 1.35vw, 1.26rem);
+    font-weight: 500;
+    line-height: 1.6;
+    color: #e8e8e8;
+    max-width: 52ch;
+    letter-spacing: 0.015em;
+    opacity: 0.88;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
 .pa-showcase-card:hover .pa-showcase-logo,
 .pa-showcase-card:focus-visible .pa-showcase-logo {
     opacity: 1;
-    filter: drop-shadow(0 0 18px rgba(204, 0, 0, 0.65));
+    filter: drop-shadow(0 0 16px rgba(204, 0, 0, 0.65));
+}
+
+.pa-showcase-card:hover .pa-showcase-desc,
+.pa-showcase-card:focus-visible .pa-showcase-desc {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(204, 0, 0, 0.35));
 }
 
 /* --- 2. KOYU MODAL / OVERLAY --- */
@@ -938,6 +962,10 @@ body.pa-modal-open {
     }
 
     .pa-showcase-card {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: clamp(16px, 4.5vw, 22px);
         padding: 0;
         background: transparent;
         border: none;
@@ -945,7 +973,14 @@ body.pa-modal-open {
     }
 
     .pa-showcase-logo {
-        width: clamp(185px, 62vw, 270px);
+        width: clamp(155px, 50vw, 220px);
+    }
+
+    .pa-showcase-desc {
+        font-size: clamp(0.96rem, 3.9vw, 1.1rem);
+        line-height: 1.58;
+        max-width: 52ch;
+        width: 100%;
     }
 
     .pa-zoom-btn {
@@ -1079,11 +1114,20 @@ body.pa-modal-open {
     }
 
     .pa-showcase-card {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        gap: 24px;
         padding: 0;
     }
 
     .pa-showcase-logo {
-        width: clamp(160px, 28vw, 230px);
+        width: clamp(125px, 22vw, 180px);
+    }
+
+    .pa-showcase-desc {
+        font-size: clamp(0.92rem, 2.2vw, 1.04rem);
+        width: auto;
     }
 
     .pa-zoom-btn {
