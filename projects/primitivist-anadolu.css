@@ -19,15 +19,27 @@ body.pa-modal-open {
 }
 
 /* --- 1. /projects ANATOLIAN SERIES BAŞLIĞI & SADE KUTUSUZ PRIMITIVIST ANADOLU GİRİŞİ --- */
+/* Normal sayfa akışında (GAME STATION ve 3D ARCHIVE ile birebir position: relative; z-index: 10) */
 .section-wrapper.pa-showcase-section {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 10;
     align-items: center;
     padding-top: clamp(168px, 20vh, 220px);
     padding-left: clamp(32px, 6vw, 72px);
     padding-right: clamp(32px, 6vw, 72px);
     box-sizing: border-box;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
 }
 
 .pa-showcase-inner {
+    position: relative;
+    z-index: auto;
     width: 100%;
     max-width: 1020px;
     display: flex;
@@ -35,6 +47,9 @@ body.pa-modal-open {
     align-items: flex-start;
     gap: clamp(26px, 3.6vh, 42px);
     box-sizing: border-box;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
 }
 
 /* 3D ARCHIVE (.styled-title) ile birebir boyut, ağırlık ve harf aralığı */
