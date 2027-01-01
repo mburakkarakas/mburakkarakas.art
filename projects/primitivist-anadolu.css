@@ -312,6 +312,10 @@ body.pa-modal-open {
     pointer-events: none;
 }
 
+.pa-modal-footer[hidden] {
+    display: none !important;
+}
+
 .pa-detail-year {
     font-family: 'Rajdhani', sans-serif;
     font-size: clamp(0.84rem, 1.05vw, 0.96rem);
@@ -320,6 +324,10 @@ body.pa-modal-open {
     color: rgba(255, 255, 255, 0.72);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-14px, 0, 0);
+    opacity: 0;
+    will-change: clip-path, transform, opacity;
 }
 
 .pa-detail-year[hidden] {
@@ -334,6 +342,18 @@ body.pa-modal-open {
     letter-spacing: 0.1em;
     color: var(--pa-red);
     white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-14px, 0, 0);
+    opacity: 0;
+    will-change: clip-path, transform, opacity;
+}
+
+.pa-modal-footer.is-revealing .pa-detail-year {
+    animation: pa-story-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.pa-modal-footer.is-revealing .pa-software-credit {
+    animation: pa-story-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
 }
 
 /* --- 3. ADIM 1: KESKİN KÖŞELİ, EŞİT DİKEY KAPAK KARTLARI & STAGGER --- */
@@ -917,7 +937,11 @@ body.pa-modal-open {
 
 @media (prefers-reduced-motion: reduce) {
     .pa-story-block,
-    .pa-story-col.is-revealing .pa-story-block {
+    .pa-story-col.is-revealing .pa-story-block,
+    .pa-detail-year,
+    .pa-software-credit,
+    .pa-modal-footer.is-revealing .pa-detail-year,
+    .pa-modal-footer.is-revealing .pa-software-credit {
         animation: none !important;
         clip-path: inset(0 0 0 0) !important;
         transform: none !important;

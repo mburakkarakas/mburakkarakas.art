@@ -115,6 +115,8 @@
     }
 
     const modalTopbar = modalEl.querySelector('.pa-modal-topbar');
+    const modalFooter = modalEl.querySelector('.pa-modal-footer');
+    if (modalFooter) modalFooter.hidden = true;
     const backBtn = document.getElementById('pa-back-btn');
     const closeBtn = document.getElementById('pa-close-btn');
     const metaEl = document.getElementById('pa-topbar-meta');
@@ -230,18 +232,30 @@
     }
 
     function triggerStoryReveal() {
-        if (!storyCol) return;
-        storyCol.hidden = false;
-        storyCol.scrollTop = 0;
-        storyCol.classList.remove('is-revealing');
-        void storyCol.offsetWidth;
-        storyCol.classList.add('is-revealing');
+        if (storyCol) {
+            storyCol.hidden = false;
+            storyCol.scrollTop = 0;
+            storyCol.classList.remove('is-revealing');
+            void storyCol.offsetWidth;
+            storyCol.classList.add('is-revealing');
+        }
+        if (modalFooter) {
+            modalFooter.hidden = false;
+            modalFooter.classList.remove('is-revealing');
+            void modalFooter.offsetWidth;
+            modalFooter.classList.add('is-revealing');
+        }
     }
 
     function hideStoryForVideo() {
-        if (!storyCol) return;
-        storyCol.classList.remove('is-revealing');
-        storyCol.hidden = true;
+        if (storyCol) {
+            storyCol.classList.remove('is-revealing');
+            storyCol.hidden = true;
+        }
+        if (modalFooter) {
+            modalFooter.classList.remove('is-revealing');
+            modalFooter.hidden = true;
+        }
     }
 
     // Özel video oynatıcı elemanları
