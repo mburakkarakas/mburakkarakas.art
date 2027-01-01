@@ -134,50 +134,13 @@
              text-shadow: 0 0 15px rgba(204,0,0,0.8); color: #ff0000;
         }
 
-        /* --- 1. GRAPHIC ARCHIVE (YATAY KAYDIRMA) --- */
-        .shelf-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 1400px; position: relative; }
-        .archive-shelf {
-            display: flex; align-items: flex-end; gap: 15px; overflow-x: auto; scroll-behavior: smooth;
-            width: 100%; padding: 20px 50px 60px 50px; perspective: 1000px; scrollbar-width: none;
-        }
-        .archive-shelf::-webkit-scrollbar { display: none; }
-        .file-spine {
-            width: 50px; height: 350px; flex-shrink: 0;
-            background: linear-gradient(to right, rgba(255,255,255,0.05), rgba(255,255,255,0.1), rgba(255,255,255,0.05));
-            border: 1px solid rgba(255,255,255,0.2); border-radius: 4px;
-            display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
-            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-            writing-mode: vertical-rl; text-orientation: mixed; transform-origin: bottom center;
-        }
-        .file-spine:hover {
-            transform: translateY(-30px) scale(1.05) rotateX(5deg);
-            background: linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.2), rgba(255,255,255,0.1));
-            border-color: #fff; box-shadow: 0 30px 40px rgba(0,0,0,0.8), 0 0 15px rgba(255,255,255,0.2); z-index: 10;
-        }
-        .spine-text { font-family: 'Courier New', monospace; font-weight: bold; font-size: 1rem; color: #aaa; letter-spacing: 2px; text-transform: uppercase; pointer-events: none; white-space: nowrap; }
-        .file-spine:hover .spine-text { color: #fff; }
-        
-        .shelf-nav-btn {
-            background-color: #cc0000; color: #fff; border: none; width: 50px; height: 50px; border-radius: 50%;
-            font-size: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: 0.3s; z-index: 20; box-shadow: 0 5px 15px rgba(0,0,0,0.5); flex-shrink: 0;
-        }
-        .shelf-nav-btn:hover { background-color: #ff0000; transform: scale(1.1); }
-        .nav-prev { margin-right: 15px; } .nav-next { margin-left: 15px; }
-
-        /* --- GENEL MODAL --- */
+        /* --- GENEL MODAL (GAME BOOK MODAL TARAFINDAN KULLANILIR) --- */
         .file-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); z-index: 10002; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.4s ease; }
         .file-modal.active { opacity: 1; visibility: visible; }
         .modal-content { width: 80%; max-width: 1100px; height: 75vh; background: #111; border: 1px solid rgba(255,255,255,0.2); display: flex; border-radius: 10px; overflow: hidden; box-shadow: 0 50px 100px rgba(0,0,0,1); transform: scale(0.9) translateY(50px); opacity: 0; transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); position: relative; }
         .file-modal.active .modal-content { transform: scale(1) translateY(0); opacity: 1; }
         .modal-close-btn { position: absolute; top: 20px; right: 20px; z-index: 10; font-size: 2rem; color: #fff; cursor: pointer; background: none; border: none; transition: 0.3s; }
         .modal-close-btn:hover { color: #cc0000; transform: rotate(90deg); }
-        .modal-left { flex: 1.5; background: #000; display: flex; align-items: center; justify-content: center; border-right: 1px solid #333; overflow: hidden; }
-        .modal-img { max-width: 100%; max-height: 100%; object-fit: contain; }
-        .modal-right { flex: 1; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #151515, #0a0a0a); }
-        .modal-meta { font-family: 'Courier New', monospace; color: #32CD32; font-size: 1.1rem; margin-bottom: 10px; }
-        .modal-title { font-size: 2.5rem; font-weight: 900; color: #fff; margin: 0 0 20px 0; text-transform: uppercase; line-height: 1.1; }
-        .modal-desc { font-size: 1rem; color: #bbb; line-height: 1.6; font-weight: 300; text-align: justify; }
 
         /* --- GAME BOOK MODAL --- */
         #game-book-modal .modal-content { flex-direction: column; background: #0a0a0a; border: 1px solid #4CFF00; }
@@ -350,6 +313,7 @@
         }
     </style>
     <link rel="stylesheet" href="../mobile.css">
+    <link rel="stylesheet" href="/projects/primitivist-anadolu.css">
 </head>
 <body>
 
@@ -386,48 +350,16 @@
         </div>
     </div>
 
-    <div class="section-wrapper">
-        <div class="title-container">
-            <h2 class="styled-title" style="font-size: 3rem;">Graphic, Illustration, Poster<br>and Logo Design</h2>
-        </div>
-        
-        <div class="shelf-wrapper">
-            <button class="shelf-nav-btn nav-prev" onclick="scrollShelf(-1)">&#8592;</button>
-            
-            <div class="archive-shelf" id="archive-shelf">
-                <div class="file-spine" onclick="openModal(0)"><span class="spine-text">PROJECT 01</span></div>
-                <div class="file-spine" onclick="openModal(1)"><span class="spine-text">PROJECT 02</span></div>
-                <div class="file-spine" onclick="openModal(2)"><span class="spine-text">PROJECT 03</span></div>
-                <div class="file-spine" onclick="openModal(3)"><span class="spine-text">PROJECT 04</span></div>
-                <div class="file-spine" onclick="openModal(4)"><span class="spine-text">PROJECT 05</span></div>
-                <div class="file-spine" onclick="openModal(5)"><span class="spine-text">PROJECT 06</span></div>
-                <div class="file-spine" onclick="openModal(6)"><span class="spine-text">PROJECT 07</span></div>
-                <div class="file-spine" onclick="openModal(7)"><span class="spine-text">PROJECT 08</span></div>
-                <div class="file-spine" onclick="openModal(8)"><span class="spine-text">PROJECT 09</span></div>
-                <div class="file-spine" onclick="openModal(9)"><span class="spine-text">PROJECT 10</span></div>
-                <div class="file-spine" onclick="openModal(10)"><span class="spine-text">PROJECT 11</span></div>
-                <div class="file-spine" onclick="openModal(11)"><span class="spine-text">PROJECT 12</span></div>
-                <div class="file-spine" onclick="openModal(12)"><span class="spine-text">PROJECT 13</span></div>
-                <div class="file-spine" onclick="openModal(13)"><span class="spine-text">PROJECT 14</span></div>
-                <div class="file-spine" onclick="openModal(14)"><span class="spine-text">PROJECT 15</span></div>
-                <div class="file-spine" onclick="openModal(15)"><span class="spine-text">PROJECT 16</span></div>
-                <div class="file-spine" onclick="openModal(16)"><span class="spine-text">PROJECT 17</span></div>
-                <div class="file-spine" onclick="openModal(17)"><span class="spine-text">PROJECT 18</span></div>
-                <div class="file-spine" onclick="openModal(18)"><span class="spine-text">PROJECT 19</span></div>
-                <div class="file-spine" onclick="openModal(19)"><span class="spine-text">PROJECT 20</span></div>
-                <div class="file-spine" onclick="openModal(20)"><span class="spine-text">PROJECT 21</span></div>
-                <div class="file-spine" onclick="openModal(21)"><span class="spine-text">PROJECT 22</span></div>
-                <div class="file-spine" onclick="openModal(22)"><span class="spine-text">PROJECT 23</span></div>
-                <div class="file-spine" onclick="openModal(23)"><span class="spine-text">PROJECT 24</span></div>
-                <div class="file-spine" onclick="openModal(24)"><span class="spine-text">PROJECT 25</span></div>
-                <div class="file-spine" onclick="openModal(25)"><span class="spine-text">PROJECT 26</span></div>
-                <div class="file-spine" onclick="openModal(26)"><span class="spine-text">PROJECT 27</span></div>
-                <div class="file-spine" onclick="openModal(27)"><span class="spine-text">PROJECT 28</span></div>
+    <section class="section-wrapper pa-showcase-section" aria-label="Primitivist Anadolu">
+        <div id="pa-showcase-trigger" class="pa-showcase-card" role="button" tabindex="0" aria-label="Primitivist Anadolu serisini aç">
+            <div class="pa-showcase-logo-wrap">
+                <img src="/projects/Primitivist-Anadolu/Logo/Logo.png" alt="Primitivist Anadolu" class="pa-showcase-logo" draggable="false">
             </div>
-
-            <button class="shelf-nav-btn nav-next" onclick="scrollShelf(1)">&#8594;</button>
+            <div class="pa-showcase-desc-wrap">
+                <p class="pa-showcase-desc">A series of digital drawings and illustrations exploring Anatolian folklore, myth, and traditional figures through a primitivist and surrealist sensibility.</p>
+            </div>
         </div>
-    </div>
+    </section>
 
     <div class="section-wrapper">
         <div class="glitch-title-container">
@@ -532,16 +464,69 @@
         <audio id="frisky-stream" preload="none"><source src="https://stream.friskyradio.com/deep_mp3_hi" type="audio/mpeg"></audio>
     </div>
 
-    <div id="project-modal" class="file-modal">
-        <div class="modal-content">
-            <button class="modal-close-btn" onclick="closeModal()">×</button>
-            <div class="modal-left">
-                <img id="modal-img" src="" alt="Project Image" class="modal-img">
+    <!-- PRIMITIVIST ANADOLU MODAL / OVERLAY -->
+    <div id="pa-modal" class="pa-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Primitivist Anadolu">
+        <div class="pa-modal-topbar">
+            <div class="pa-topbar-left">
+                <button type="button" id="pa-back-btn" class="pa-back-btn" hidden>&#8592; Series</button>
             </div>
-            <div class="modal-right">
-                <div id="modal-type" class="modal-meta">// TYPE</div>
-                <h3 id="modal-title" class="modal-title">TITLE</h3>
-                <p id="modal-desc" class="modal-desc">Description goes here...</p>
+            <div id="pa-topbar-meta" class="pa-topbar-meta">PRIMITIVIST ANADOLU</div>
+            <button type="button" id="pa-close-btn" class="pa-close-btn" aria-label="Pencereyi kapat">×</button>
+        </div>
+
+        <div id="pa-modal-body" class="pa-modal-body">
+            <div id="pa-gallery-view" class="pa-gallery-view">
+                <div id="pa-gallery-grid" class="pa-gallery-grid"></div>
+            </div>
+
+            <div id="pa-detail-view" class="pa-detail-view" hidden>
+                <button type="button" id="pa-arrow-prev" class="pa-slide-arrow pa-arrow-prev is-inactive" aria-label="Eser görseline dön">&#8592;</button>
+
+                <div class="pa-viewport-mask">
+                    <div id="pa-slide-track" class="pa-slide-track">
+                        <div class="pa-slide pa-slide-artwork">
+                            <div class="pa-artwork-frame">
+                                <div id="pa-artwork-spinner" class="pa-loading-spinner" hidden></div>
+                                <img id="pa-artwork-img" class="pa-artwork-img" src="" alt="" draggable="false">
+                            </div>
+                        </div>
+                        <div class="pa-slide pa-slide-video">
+                            <div class="pa-video-stage">
+                                <div id="pa-video-player" class="pa-video-player">
+                                    <div id="pa-video-wrap" class="pa-video-wrap">
+                                        <video id="pa-video-el" class="pa-video-el" playsinline preload="metadata" controlsList="nodownload"></video>
+                                        <button type="button" id="pa-video-center-play" class="pa-video-center-play" aria-label="Oynat">
+                                            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="pa-video-controls">
+                                        <div id="pa-timeline" class="pa-timeline" role="slider" aria-label="Video zaman çizelgesi" tabindex="0">
+                                            <div class="pa-timeline-track">
+                                                <div id="pa-timeline-buffered" class="pa-timeline-buffered"></div>
+                                                <div id="pa-timeline-progress" class="pa-timeline-progress"></div>
+                                                <div id="pa-timeline-thumb" class="pa-timeline-thumb"></div>
+                                            </div>
+                                        </div>
+                                        <div class="pa-controls-row">
+                                            <div class="pa-controls-left">
+                                                <button type="button" id="pa-play-pause" class="pa-ctrl-btn" aria-label="Oynat"></button>
+                                                <span id="pa-time-display" class="pa-time-display">0:00 / 0:00</span>
+                                            </div>
+                                            <div class="pa-controls-right">
+                                                <button type="button" id="pa-mute-btn" class="pa-ctrl-btn" aria-label="Sessize al"></button>
+                                                <div class="pa-volume-wrap">
+                                                    <input type="range" id="pa-volume-slider" class="pa-volume-slider" min="0" max="1" step="0.02" value="1" aria-label="Ses seviyesi">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="pa-arrow-next" class="pa-slide-arrow pa-arrow-next is-inactive" aria-label="Timelapse videosuna geç">&#8594;</button>
             </div>
         </div>
     </div>
@@ -597,42 +582,6 @@
             const isMobileViewport = window.matchMedia('(max-width: 768px), (max-width: 950px) and (max-height: 500px) and (orientation: landscape)').matches;
             if (!isMobileViewport && document.body.classList.contains('menu-open')) toggleMenu();
         });
-
-        // --- GRAPHIC ARCHIVE LOGIC (SCROLL + DATA) ---
-        function scrollShelf(direction) {
-            const container = document.getElementById('archive-shelf');
-            // Bir tıklamada ne kadar kaysın? (Masaüstünde 400px, mobilde görünür genişliğin %72'si)
-            const scrollAmount = window.innerWidth <= 768 ? Math.round(container.clientWidth * 0.72) : 400;
-            container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
-        }
-
-        let archiveData = [
-            { title: "PROJECT 01", type: "LOGO", desc: "Description...", img: "../assets/projects/images/file1.jpg" },
-            { title: "PROJECT 02", type: "ILLUSTRATION", desc: "Description...", img: "../assets/projects/images/file2.jpg" },
-            { title: "PROJECT 03", type: "GRAPHIC", desc: "Description...", img: "../assets/projects/images/file3.jpg" },
-            { title: "PROJECT 04", type: "SKETCH", desc: "Description...", img: "../assets/projects/images/file4.jpg" },
-            { title: "PROJECT 05", type: "BRANDING", desc: "Description...", img: "../assets/projects/images/file5.jpg" },
-            { title: "PROJECT 06", type: "ICON", desc: "Description...", img: "../assets/projects/images/file6.jpg" }
-        ];
-        // 22 Dummy Data
-        for (let i = 7; i <= 28; i++) {
-            archiveData.push({ title: `PROJECT ${i < 10 ? '0' + i : i}`, type: "COMING SOON", desc: "Details coming soon...", img: "../assets/projects/images/file1.jpg" });
-        }
-
-        const pModal = document.getElementById('project-modal');
-        const pImg = document.getElementById('modal-img');
-        const pTitle = document.getElementById('modal-title');
-        const pType = document.getElementById('modal-type');
-        const pDesc = document.getElementById('modal-desc');
-
-        function openModal(index) {
-            const data = archiveData[index];
-            if(!data) return;
-            pImg.src = data.img; pTitle.innerText = data.title; pType.innerText = "// " + data.type; pDesc.innerText = data.desc;
-            pModal.classList.add('active');
-        }
-        function closeModal() { pModal.classList.remove('active'); }
-        pModal.addEventListener('click', (e) => { if(e.target === pModal) closeModal(); });
 
         // --- GAME BOOK LOGIC ---
         const gameModal = document.getElementById('game-book-modal');
@@ -2042,7 +1991,7 @@
                 infoPanel.addEventListener('mouseleave', () => genreText.classList.remove('active-glow'));
             }
 
-            document.querySelectorAll("a, button, .menu-toggle, .simple-tilt, .social-link, .file-spine, .modal-close-btn, .info-panel, .book-arrow, .comic-thumb, .glitch-title-container, .shelf-nav-btn").forEach(l => {
+            document.querySelectorAll("a, button, .menu-toggle, .simple-tilt, .social-link, .modal-close-btn, .info-panel, .book-arrow, .comic-thumb, .glitch-title-container, .pa-showcase-card, .pa-cover-card, .pa-back-btn, .pa-close-btn, .pa-slide-arrow").forEach(l => {
                 l.addEventListener("mouseenter", () => cursor.style.backgroundColor = "#32CD32");
                 l.addEventListener("mouseleave", () => cursor.style.backgroundColor = "#32CD32");
             });
@@ -2125,7 +2074,7 @@
                 'section h1', 'section h2', 'section h3', 'section p', 'section form',
                 '.section-wrapper h1', '.section-wrapper h2', '.section-wrapper h3', '.section-wrapper p',
                 '.profile-container', '.hero-name', '.hero-titles', '.marquee-container',
-                '.about-photo-wrapper', '.shelf-wrapper', '.game-section-layout',
+                '.about-photo-wrapper', '.pa-showcase-card', '.game-section-layout',
                 '.itch-widget-container', '.drag-wrapper-mask',
                 '.footer-left', '.footer-center', '.footer-right', '.copyright'
             ].join(', ');
@@ -2190,5 +2139,6 @@
             checkHeaderOverlap();
         })();
     </script>
+    <script src="/projects/primitivist-anadolu.js" defer></script>
 </body>
 </html>
