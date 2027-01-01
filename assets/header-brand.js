@@ -1,7 +1,7 @@
 /* ==========================================================================
    HEADER BRAND TYPEWRITER — mburakkarakas.art (#cc0000 + #ffffff)
    DOMContentLoaded üzerinde (preloader sonrası görünür olunca) soldan sağa
-   harf harf daktilo açılışı (~0.95s); yatay genişlik sizer ile kilitlidir.
+   harf harf daktilo açılışı (0.45s, harf başına ~26ms); yatay genişlik sizer ile kilitlidir.
    ========================================================================== */
 (function () {
     'use strict';
@@ -9,7 +9,7 @@
     const BRAND_NAME = 'mburakkarakas';
     const BRAND_TLD = '.art';
     const FULL_TEXT = BRAND_NAME + BRAND_TLD;
-    const DURATION_MS = 960;
+    const DURATION_MS = 450;
 
     function initBrandTypewriter() {
         const logoText = document.querySelector('header .logo-text');
