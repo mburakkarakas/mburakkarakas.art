@@ -59,6 +59,32 @@
     const modalEl = document.getElementById('pa-modal');
     if (!triggerEl || !modalEl) return;
 
+    // --- ANATOLIAN SERIES BAŞLIK HARF DALGALANMASI (EN FAZLA ~6.5px YUKARI) ---
+    const seriesHeadingEl = document.getElementById('pa-series-heading');
+    if (seriesHeadingEl && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const waveChars = Array.from(seriesHeadingEl.querySelectorAll('.pa-wave-char:not(.pa-wave-space)'));
+        const MAX_LIFT = 6.5;
+        const WAVE_SIGMA = 62;
+
+        seriesHeadingEl.addEventListener('mousemove', function (e) {
+            const mx = e.clientX;
+            for (let i = 0; i < waveChars.length; i++) {
+                const el = waveChars[i];
+                const r = el.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const d = mx - cx;
+                const lift = MAX_LIFT * Math.exp(-(d * d) / (2 * WAVE_SIGMA * WAVE_SIGMA));
+                el.style.setProperty('--pa-wave-y', (-lift).toFixed(2) + 'px');
+            }
+        });
+
+        seriesHeadingEl.addEventListener('mouseleave', function () {
+            for (let i = 0; i < waveChars.length; i++) {
+                waveChars[i].style.setProperty('--pa-wave-y', '0px');
+            }
+        });
+    }
+
     const backBtn = document.getElementById('pa-back-btn');
     const closeBtn = document.getElementById('pa-close-btn');
     const metaEl = document.getElementById('pa-topbar-meta');

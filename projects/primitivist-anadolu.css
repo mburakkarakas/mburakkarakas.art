@@ -18,22 +18,58 @@ body.pa-modal-open {
     overflow: hidden !important;
 }
 
-/* --- 1. /projects SADE KUTUSUZ PRIMITIVIST ANADOLU GİRİŞİ (3D EFEKTSİZ, SOLA YASLI) --- */
+/* --- 1. /projects ANATOLIAN SERIES BAŞLIĞI & SADE KUTUSUZ PRIMITIVIST ANADOLU GİRİŞİ --- */
 .section-wrapper.pa-showcase-section {
-    align-items: flex-start;
+    align-items: center;
     padding-top: clamp(168px, 20vh, 220px);
-    padding-left: clamp(50px, 6vw, 90px);
-    padding-right: clamp(24px, 5vw, 50px);
+    padding-left: clamp(32px, 6vw, 72px);
+    padding-right: clamp(32px, 6vw, 72px);
     box-sizing: border-box;
+}
+
+.pa-showcase-inner {
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(26px, 3.6vh, 42px);
+    box-sizing: border-box;
+}
+
+/* 3D ARCHIVE (.styled-title) ile birebir boyut, ağırlık ve harf aralığı */
+.pa-series-heading {
+    margin: 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.05;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.pa-wave-char {
+    display: inline-block;
+    transform: translate3d(0, var(--pa-wave-y, 0px), 0);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.pa-wave-space {
+    width: 0.28em;
 }
 
 .pa-showcase-card {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: clamp(24px, 4vw, 48px);
+    gap: clamp(20px, 3.2vw, 38px);
     width: 100%;
-    max-width: 900px;
+    max-width: 960px;
     padding: 0;
     margin: 0;
     box-sizing: border-box;
@@ -63,6 +99,14 @@ body.pa-modal-open {
     transition: opacity 0.4s ease, filter 0.4s ease;
 }
 
+.pa-showcase-divider {
+    flex: 0 0 auto;
+    width: 1px;
+    height: clamp(64px, 8.5vw, 108px);
+    background: rgba(255, 255, 255, 0.28);
+    transition: background-color 0.4s ease;
+}
+
 .pa-showcase-desc {
     margin: 0;
     min-width: 0;
@@ -81,6 +125,11 @@ body.pa-modal-open {
 .pa-showcase-card:focus-visible .pa-showcase-logo {
     opacity: 1;
     filter: drop-shadow(0 0 16px rgba(204, 0, 0, 0.65));
+}
+
+.pa-showcase-card:hover .pa-showcase-divider,
+.pa-showcase-card:focus-visible .pa-showcase-divider {
+    background: rgba(204, 0, 0, 0.72);
 }
 
 .pa-showcase-card:hover .pa-showcase-desc,
@@ -968,6 +1017,16 @@ body.pa-modal-open {
         padding-right: max(clamp(16px, 4.5vw, 24px), env(safe-area-inset-right));
     }
 
+    .pa-showcase-inner {
+        gap: clamp(18px, 4.5vw, 26px);
+    }
+
+    .pa-series-heading {
+        font-size: clamp(1.45rem, 6.4vw, 2.3rem);
+        letter-spacing: -0.8px;
+        line-height: 1.18;
+    }
+
     .pa-showcase-card {
         flex-direction: column;
         align-items: flex-start;
@@ -978,6 +1037,10 @@ body.pa-modal-open {
         background: transparent;
         border: none;
         box-shadow: none;
+    }
+
+    .pa-showcase-divider {
+        display: none;
     }
 
     .pa-showcase-logo {
@@ -1102,6 +1165,10 @@ body.pa-modal-open {
 }
 
 @media (max-width: 380px) {
+    .pa-series-heading {
+        font-size: clamp(1.32rem, 6.2vw, 1.65rem);
+    }
+
     .pa-controls-left,
     .pa-controls-right {
         gap: 6px;
@@ -1118,10 +1185,15 @@ body.pa-modal-open {
 
 @media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
     .section-wrapper.pa-showcase-section {
-        align-items: flex-start;
+        align-items: center;
         padding-top: 96px;
         padding-left: max(20px, env(safe-area-inset-left));
         padding-right: max(20px, env(safe-area-inset-right));
+    }
+
+    .pa-series-heading {
+        font-size: clamp(1.6rem, 6.2dvh, 2.3rem);
+        letter-spacing: -1px;
     }
 
     .pa-showcase-card {
@@ -1129,8 +1201,13 @@ body.pa-modal-open {
         align-items: center;
         justify-content: flex-start;
         text-align: left;
-        gap: 24px;
+        gap: 20px;
         padding: 0;
+    }
+
+    .pa-showcase-divider {
+        display: block;
+        height: 56px;
     }
 
     .pa-showcase-logo {
